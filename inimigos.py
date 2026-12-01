@@ -1,7 +1,7 @@
 
 import pygame
 
-from configuracoes import ROXO
+from visual import criar_robo
 
 
 class Inimigo:
@@ -9,6 +9,7 @@ class Inimigo:
     def __init__(self, x, y, limite_esquerdo, limite_direito):
 
         self.rect = pygame.Rect(x, y, 40, 40)
+        self.sprite = criar_robo()
 
         self.velocidade = 2
         self.direcao = 1
@@ -30,12 +31,17 @@ class Inimigo:
 
     def desenhar(self, tela, camera_x):
 
-        pygame.draw.rect(
-            tela,
-            ROXO,
+        sprite = self.sprite
+
+        if self.direcao < 0:
+            sprite = pygame.transform.flip(
+                sprite, True, False
+            )
+
+        tela.blit(
+            sprite,
             self.rect.move(-camera_x, 0)
         )
-
 
 def criar_inimigos():
 

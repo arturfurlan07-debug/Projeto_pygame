@@ -5,11 +5,19 @@ from configuracoes import *
 from mapa import criar_mapa
 from inimigos import criar_inimigos
 
+from visual import (
+    criar_galo,
+    criar_milho,
+    desenhar_fundo,
+    desenhar_chao,
+    desenhar_plataforma
+)
+
 pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V0.6")
+pygame.display.set_caption("Galo da Fatec - V0.7")
 
 relogio = pygame.time.Clock()
 
@@ -41,6 +49,10 @@ inimigos[6].limite_direito = 2900
 
 # Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
+sprite_galo = criar_galo()
+sprite_milho = criar_milho()
+
+direcao_jogador = 1
 
 velocidade_y = 0
 no_chao = True
@@ -180,9 +192,11 @@ while executando:
 
         if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
             movimento_x -= VELOCIDADE
+            direcao_jogador = -1
 
         if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
             movimento_x += VELOCIDADE
+            direcao_jogador = 1
 
         jogador.x += movimento_x
 
@@ -307,36 +321,24 @@ while executando:
             LARGURA_MAPA - LARGURA
         )
 
-    # Desenhar fundo
-    tela.fill(AZUL)
 
-    # Desenhar partes do chão
+        # Desenhar fundo
+    desenhar_fundo(tela, camera_x)
+
+    # Desenhar chão
     for parte in chao:
-
-        pygame.draw.rect(
-            tela,
-            VERDE,
-            parte.move(-camera_x, 0)
-        )
+        desenhar_chao(tela, parte, camera_x)
 
     # Desenhar plataformas
     for plataforma in plataformas:
-
-        pygame.draw.rect(
-            tela,
-            MARROM,
-            plataforma.move(-camera_x, 0)
-        )
+        desenhar_plataforma(tela, plataforma, camera_x)
 
     # Desenhar milhos
     for milho in milhos:
-
-        pygame.draw.ellipse(
-            tela,
-            AMARELO,
+        tela.blit(
+            sprite_milho,
             milho.move(-camera_x, 0)
         )
-
     # Desenhar checkpoints
     for indice, checkpoint in enumerate(checkpoints):
 
@@ -388,12 +390,21 @@ while executando:
     # Desenhar jogador
     if not invulneravel or tempo_atual // 100 % 2 == 0:
 
-        pygame.draw.rect(
-            tela,
-            VERMELHO,
-            jogador.move(-camera_x, 0)
-        )
+        imagem_galo = sprite_galo
 
+        if direcao_jogador == -1:
+
+            imagem_galo = pygame.transform.flip(
+                sprite_galo, True, False
+            )
+
+        tela.blit(
+            imagem_galo,
+            (
+                jogador.centerx - 32 - camera_x,
+                jogador.bottom - 64
+            )
+        )
     # Interface
     texto_vidas = fonte.render(
         f"Vidas: {vidas}", True, PRETO
