@@ -1,0 +1,23 @@
+
+# Configurações da janela
+LARGURA = 1000
+ALTURA = 600
+FPS = 60
+LARGURA_MAPA = 4000
+
+# Configurações do jogador
+VELOCIDADE = 5
+GRAVIDADE = 0.8
+FORCA_PULO = -15
+VIDAS_INICIAIS = 3
+TEMPO_INVULNERAVEL = 1500
+
+# Cores
+AZUL = (135, 206, 235)
+VERDE = (70, 150, 70)
+VERMELHO = (220, 50, 50)
+MARROM = (139, 90, 43)
+PRETO = (0, 0, 0)
+BRANCO = (255, 255, 255)
+AMARELO = (255, 215, 0)
+ROXO = (130, 50, 180)

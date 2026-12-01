@@ -1,73 +1,46 @@
 
 import pygame
 
+from configuracoes import *
+from mapa import criar_mapa
+from inimigos import criar_inimigos
+
 pygame.init()
 
-# Configurações do jogo
-LARGURA = 1000
-ALTURA = 600
-FPS = 60
-LARGURA_MAPA = 4000
-
+# Janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V0.4")
+pygame.display.set_caption("Galo da Fatec - V0.5")
 
 relogio = pygame.time.Clock()
 
-# Cores
-AZUL = (135, 206, 235)
-VERDE = (70, 150, 70)
-VERMELHO = (220, 50, 50)
-MARROM = (139, 90, 43)
-PRETO = (0, 0, 0)
+fonte = pygame.font.Font(None, 32)
+fonte_grande = pygame.font.Font(None, 70)
 
-# Jogador e chão
+# Criar cenário
+chao, plataformas, milhos = criar_mapa()
+inimigos = criar_inimigos()
+
+# Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
-chao = pygame.Rect(0, 500, LARGURA_MAPA, 100)
 
-# Plataformas e obstáculos do mapa
-plataformas = [
-    # Primeira área
-    pygame.Rect(300, 420, 150, 20),
-    pygame.Rect(520, 340, 150, 20),
-    pygame.Rect(740, 420, 150, 20),
-
-    # Área de obstáculos
-    pygame.Rect(1100, 440, 80, 60),
-    pygame.Rect(1350, 410, 100, 90),
-    pygame.Rect(1600, 420, 180, 20),
-
-    # Área de plataformas
-    pygame.Rect(1900, 420, 150, 20),
-    pygame.Rect(2120, 340, 150, 20),
-    pygame.Rect(2340, 260, 150, 20),
-    pygame.Rect(2560, 340, 150, 20),
-    pygame.Rect(2780, 420, 150, 20),
-
-    # Escadaria
-    pygame.Rect(3100, 460, 100, 40),
-    pygame.Rect(3200, 420, 100, 80),
-    pygame.Rect(3300, 380, 100, 120),
-    pygame.Rect(3400, 340, 100, 160)
-]
-
-# Movimentação e física
-velocidade = 5
-gravidade = 0.8
 velocidade_y = 0
-forca_pulo = -15
 no_chao = True
 
-# Configuração da câmera
+# Informações do jogo
+vidas = VIDAS_INICIAIS
+pontuacao = 0
+milhos_coletados = 0
+
+ultimo_dano = -TEMPO_INVULNERAVEL
+
 camera_x = 0
-
-# Fonte para informações de teste
-fonte = pygame.font.Font(None, 28)
-
+game_over = False
 executando = True
 
 # Loop principal
 while executando:
+
+    tempo_atual = pygame.time.get_ticks()
 
     # Eventos
     for evento in pygame.event.get():
@@ -77,100 +50,244 @@ while executando:
 
         if evento.type == pygame.KEYDOWN:
 
-            if evento.key == pygame.K_SPACE and no_chao:
-                velocidade_y = forca_pulo
-                no_chao = False
+            # Sair com ESC
+            if evento.key == pygame.K_ESCAPE:
+                executando = False
 
-    # Movimentação horizontal
-    teclas = pygame.key.get_pressed()
-    movimento_x = 0
+            # Pular
+            if not game_over:
 
-    if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
-        movimento_x -= velocidade
+                if evento.key == pygame.K_SPACE and no_chao:
+                    velocidade_y = FORCA_PULO
+                    no_chao = False
 
-    if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
-        movimento_x += velocidade
+            # Reiniciar o jogo
+            if evento.key == pygame.K_r and game_over:
 
-    jogador.x += movimento_x
+                jogador = pygame.Rect(100, 450, 50, 50)
 
-    # Colisões horizontais
-    for plataforma in plataformas:
+                chao, plataformas, milhos = criar_mapa()
+                inimigos = criar_inimigos()
 
-        if jogador.colliderect(plataforma):
+                vidas = VIDAS_INICIAIS
+                pontuacao = 0
+                milhos_coletados = 0
 
-            if movimento_x > 0:
-                jogador.right = plataforma.left
-
-            elif movimento_x < 0:
-                jogador.left = plataforma.right
-
-    # Guardar posição anterior
-    posicao_anterior = jogador.copy()
-
-    # Gravidade
-    velocidade_y += gravidade
-    jogador.y += round(velocidade_y)
-
-    no_chao = False
-
-    # Colisões verticais
-    for plataforma in plataformas + [chao]:
-
-        if jogador.colliderect(plataforma):
-
-            # Colisão ao cair
-            if velocidade_y > 0 and posicao_anterior.bottom <= plataforma.top:
-                jogador.bottom = plataforma.top
                 velocidade_y = 0
                 no_chao = True
 
-            # Colisão ao bater a cabeça
-            elif velocidade_y < 0 and posicao_anterior.top >= plataforma.bottom:
-                jogador.top = plataforma.bottom
-                velocidade_y = 0
+                ultimo_dano = -TEMPO_INVULNERAVEL
+                camera_x = 0
+                game_over = False
 
-    # Limites do mapa
-    if jogador.left < 0:
-        jogador.left = 0
+    if not game_over:
 
-    if jogador.right > LARGURA_MAPA:
-        jogador.right = LARGURA_MAPA
+        # Movimentação horizontal
+        teclas = pygame.key.get_pressed()
+        movimento_x = 0
 
-    # Câmera acompanha o jogador
-    camera_x = jogador.centerx - LARGURA // 2
+        if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
+            movimento_x -= VELOCIDADE
 
-    # Limites da câmera
-    camera_x = max(0, camera_x)
-    camera_x = min(camera_x, LARGURA_MAPA - LARGURA)
+        if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
+            movimento_x += VELOCIDADE
 
-    # Desenhar cenário
+        jogador.x += movimento_x
+
+        # Colisões horizontais
+        for plataforma in plataformas:
+
+            if jogador.colliderect(plataforma):
+
+                if movimento_x > 0:
+                    jogador.right = plataforma.left
+
+                elif movimento_x < 0:
+                    jogador.left = plataforma.right
+
+        # Guardar posição anterior
+        posicao_anterior = jogador.copy()
+
+        # Gravidade
+        velocidade_y += GRAVIDADE
+        jogador.y += round(velocidade_y)
+
+        no_chao = False
+
+        # Colisões verticais
+        for plataforma in plataformas + [chao]:
+
+            if jogador.colliderect(plataforma):
+
+                if velocidade_y > 0 and posicao_anterior.bottom <= plataforma.top:
+
+                    jogador.bottom = plataforma.top
+                    velocidade_y = 0
+                    no_chao = True
+
+                elif velocidade_y < 0 and posicao_anterior.top >= plataforma.bottom:
+
+                    jogador.top = plataforma.bottom
+                    velocidade_y = 0
+
+        # Limites do mapa
+        if jogador.left < 0:
+            jogador.left = 0
+
+        if jogador.right > LARGURA_MAPA:
+            jogador.right = LARGURA_MAPA
+
+        # Atualizar inimigos
+        for inimigo in inimigos:
+            inimigo.atualizar()
+
+        # Combate contra inimigos
+        for inimigo in inimigos[:]:
+
+            if jogador.colliderect(inimigo.rect):
+
+                # Derrotar inimigo pulando sobre ele
+                if velocidade_y > 0 and posicao_anterior.bottom <= inimigo.rect.top:
+
+                    jogador.bottom = inimigo.rect.top
+                    velocidade_y = -10
+                    no_chao = False
+
+                    inimigos.remove(inimigo)
+
+                    pontuacao += 100
+
+                # Receber dano
+                elif tempo_atual - ultimo_dano >= TEMPO_INVULNERAVEL:
+
+                    vidas -= 1
+                    ultimo_dano = tempo_atual
+
+                    if vidas <= 0:
+                        game_over = True
+
+                    else:
+                        # Retornar ao início do mapa
+                        jogador.topleft = (100, 450)
+
+                        velocidade_y = 0
+                        no_chao = True
+
+                    break
+
+        # Coletar milhos
+        for milho in milhos[:]:
+
+            if jogador.colliderect(milho):
+
+                milhos.remove(milho)
+
+                milhos_coletados += 1
+                pontuacao += 10
+
+        # Câmera lateral
+        camera_x = jogador.centerx - LARGURA // 2
+
+        camera_x = max(0, camera_x)
+        camera_x = min(camera_x, LARGURA_MAPA - LARGURA)
+
+    # Desenhar fundo
     tela.fill(AZUL)
 
     # Desenhar chão
     pygame.draw.rect(
-        tela, VERDE, chao.move(-camera_x, 0)
+        tela,
+        VERDE,
+        chao.move(-camera_x, 0)
     )
 
     # Desenhar plataformas
     for plataforma in plataformas:
 
         pygame.draw.rect(
-            tela, MARROM, plataforma.move(-camera_x, 0)
+            tela,
+            MARROM,
+            plataforma.move(-camera_x, 0)
         )
 
-    # Desenhar jogador
-    pygame.draw.rect(
-        tela, VERMELHO, jogador.move(-camera_x, 0)
+    # Desenhar milhos
+    for milho in milhos:
+
+        pygame.draw.ellipse(
+            tela,
+            AMARELO,
+            milho.move(-camera_x, 0)
+        )
+
+    # Desenhar inimigos
+    for inimigo in inimigos:
+        inimigo.desenhar(tela, camera_x)
+
+    # Verificar invulnerabilidade
+    invulneravel = (
+        tempo_atual - ultimo_dano < TEMPO_INVULNERAVEL
     )
 
-    # Informações para testes
-    texto_posicao = fonte.render(
-        f"Posicao: {jogador.x} / {LARGURA_MAPA}",
-        True,
-        PRETO
+    # Jogador pisca após receber dano
+    if not invulneravel or tempo_atual // 100 % 2 == 0:
+
+        pygame.draw.rect(
+            tela,
+            VERMELHO,
+            jogador.move(-camera_x, 0)
+        )
+
+    # Interface do jogo
+    texto_vidas = fonte.render(
+        f"Vidas: {vidas}", True, PRETO
     )
 
-    tela.blit(texto_posicao, (20, 20))
+    texto_pontos = fonte.render(
+        f"Pontos: {pontuacao}", True, PRETO
+    )
+
+    texto_milhos = fonte.render(
+        f"Milhos: {milhos_coletados}/15", True, PRETO
+    )
+
+    tela.blit(texto_vidas, (20, 20))
+    tela.blit(texto_pontos, (200, 20))
+    tela.blit(texto_milhos, (430, 20))
+
+    # Tela de derrota
+    if game_over:
+
+        escurecimento = pygame.Surface(
+            (LARGURA, ALTURA),
+            pygame.SRCALPHA
+        )
+
+        escurecimento.fill((0, 0, 0, 180))
+        tela.blit(escurecimento, (0, 0))
+
+        texto_derrota = fonte_grande.render(
+            "GAME OVER", True, VERMELHO
+        )
+
+        texto_reiniciar = fonte.render(
+            "Pressione R para reiniciar",
+            True,
+            BRANCO
+        )
+
+        tela.blit(
+            texto_derrota,
+            texto_derrota.get_rect(
+                center=(LARGURA // 2, 250)
+            )
+        )
+
+        tela.blit(
+            texto_reiniciar,
+            texto_reiniciar.get_rect(
+                center=(LARGURA // 2, 320)
+            )
+        )
 
     # Atualizar tela
     pygame.display.flip()
