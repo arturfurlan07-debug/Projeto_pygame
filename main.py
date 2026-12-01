@@ -1,6 +1,8 @@
 import random
 import pygame
 
+from menu import Menu
+from sons import Sons
 from configuracoes import *
 from mapa import criar_mapa
 from inimigos import criar_inimigos
@@ -17,12 +19,17 @@ pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V0.8")
+pygame.display.set_caption("Galo da Fatec - V0.9")
 
 relogio = pygame.time.Clock()
 
 fonte = pygame.font.Font(None, 32)
 fonte_grande = pygame.font.Font(None, 70)
+menu = Menu()
+sons = Sons()
+
+estado = "menu"
+inicio_pausa = 0
 
 CINZA = (120, 120, 120)
 VERDE_CHECKPOINT = (30, 200, 80)
@@ -97,11 +104,12 @@ def receber_dano():
     global velocidade_y, no_chao, ultimo_dano
 
     vidas -= 1
+    sons.tocar("dano")
     ultimo_dano = pygame.time.get_ticks()
 
     if vidas <= 0:
         game_over = True
-
+        sons.tocar("derrota")
     else:
         jogador.topleft = posicao_checkpoint
 
@@ -224,25 +232,128 @@ while executando:
     for evento in pygame.event.get():
 
         if evento.type == pygame.QUIT:
+
             executando = False
 
         if evento.type == pygame.KEYDOWN:
 
-            if evento.key == pygame.K_ESCAPE:
-                executando = False
+            # Menu principal
+            if estado == "menu":
 
-            # Pulo
-            if not game_over and not vitoria:
+                opcao = menu.navegar(evento.key)
 
-                if evento.key == pygame.K_SPACE and no_chao:
-                    velocidade_y = FORCA_PULO
-                    no_chao = False
+                if evento.key in (
+                    pygame.K_UP,
+                    pygame.K_DOWN,
+                    pygame.K_w,
+                    pygame.K_s,
+                    pygame.K_RETURN
+                ):
+                    sons.tocar("menu")
 
-            # Reiniciar após vitória ou derrota
-            if evento.key == pygame.K_r:
+                if opcao == "Jogar":
+
+                    reiniciar_jogo()
+                    estado = "jogo"
+
+                elif opcao == "Controles":
+
+                    estado = "controles"
+
+                elif opcao == "Sair":
+
+                    executando = False
+
+            # Tela de controles
+            elif estado == "controles":
+
+                if evento.key == pygame.K_ESCAPE:
+
+                    estado = "menu"
+
+            # Jogo pausado
+            elif estado == "pausa":
+
+                if evento.key in (
+                    pygame.K_p, pygame.K_ESCAPE
+                ):
+
+                    ultimo_dano += tempo_atual - inicio_pausa
+
+                    estado = "jogo"
+
+                elif evento.key == pygame.K_r:
+
+                    reiniciar_jogo()
+                    estado = "jogo"
+
+                elif evento.key == pygame.K_m:
+
+                    estado = "menu"
+
+            # Partida
+            elif estado == "jogo":
 
                 if game_over or vitoria:
-                    reiniciar_jogo()
+
+                    if evento.key == pygame.K_r:
+
+                        reiniciar_jogo()
+
+                    elif evento.key in (
+                        pygame.K_m, pygame.K_ESCAPE
+                    ):
+
+                        estado = "menu"
+
+                else:
+
+                    if evento.key in (
+                        pygame.K_p, pygame.K_ESCAPE
+                    ):
+
+                        inicio_pausa = tempo_atual
+                        estado = "pausa"
+
+                    elif evento.key == pygame.K_SPACE and no_chao:
+
+                        velocidade_y = FORCA_PULO
+                        no_chao = False
+
+                        sons.tocar("pulo")
+
+    if not executando:
+        break
+
+    # Exibir menu principal
+    if estado == "menu":
+
+        menu.desenhar(tela)
+
+        pygame.display.flip()
+        relogio.tick(FPS)
+
+        continue
+
+    # Exibir controles
+    if estado == "controles":
+
+        menu.desenhar_controles(tela)
+
+        pygame.display.flip()
+        relogio.tick(FPS)
+
+        continue
+
+    # Exibir pausa
+    if estado == "pausa":
+
+        menu.desenhar_pausa(tela)
+
+        pygame.display.flip()
+        relogio.tick(FPS)
+
+        continue
 
     # Atualizar jogo
     if not game_over and not vitoria:
@@ -337,6 +448,7 @@ while executando:
 
                         inimigos.remove(inimigo)
                         pontuacao += 100
+                        sons.tocar("inimigo")
 
                     # Receber dano
                     elif tempo_atual - ultimo_dano >= TEMPO_INVULNERAVEL:
@@ -361,7 +473,7 @@ while executando:
 
                         milhos_coletados += 1
                         pontuacao += 10
-
+                        sons.tocar("milho")
                 # Ativar checkpoints
                 for indice, checkpoint in enumerate(checkpoints):
 
@@ -370,6 +482,7 @@ while executando:
                         if indice > checkpoint_ativo:
 
                             checkpoint_ativo = indice
+                            sons.tocar("checkpoint")
 
                             posicao_checkpoint = (
                                 checkpoint.centerx - 25,
@@ -380,6 +493,7 @@ while executando:
                 if jogador.colliderect(chegada):
 
                     vitoria = True
+                    sons.tocar("vitoria")
 
                     # Pontos extras por concluir a fase
                     pontuacao += 500
@@ -576,7 +690,7 @@ while executando:
         )
 
         desenhar_texto(
-            "Pressione ESC para sair",
+            "Pressione M ou ESC para voltar ao menu",
             fonte,
             BRANCO,
             420
