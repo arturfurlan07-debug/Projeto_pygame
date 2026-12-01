@@ -1,25 +1,35 @@
 
 import pygame
+import math
 
 from configuracoes import LARGURA, ALTURA
 
 
 # Criar sprite do galo em pixel art
-def criar_galo():
+def criar_galo(quadro=0, estado="parado"):
 
     sprite = pygame.Surface((32, 32), pygame.SRCALPHA)
 
-    # Cauda
+        # Movimento da cauda
+    oscilacao = 0
+
+    if estado == "parado":
+        oscilacao = quadro % 3 - 1
+
     pygame.draw.polygon(sprite, (20, 25, 30), [
-        (12, 19), (2, 6), (2, 17),
-        (6, 23), (13, 25)
+        (12, 19),
+        (2, 6 + oscilacao),
+        (2, 17),
+        (6, 23),
+        (13, 25)
     ])
 
     pygame.draw.polygon(sprite, (40, 65, 65), [
-        (10, 20), (5, 4), (9, 7),
+        (10, 20),
+        (5, 4 + oscilacao),
+        (9, 7),
         (15, 21)
     ])
-
     # Corpo
     pygame.draw.ellipse(
         sprite, (28, 30, 35), (8, 13, 20, 14)
@@ -63,18 +73,68 @@ def criar_galo():
     pygame.draw.rect(sprite, (255, 255, 255), (25, 6, 3, 3))
     pygame.draw.rect(sprite, (0, 0, 0), (26, 7, 2, 2))
 
-    # Patas
-    pygame.draw.rect(sprite, (210, 155, 45), (13, 25, 2, 6))
-    pygame.draw.rect(sprite, (210, 155, 45), (22, 25, 2, 6))
+       # Animação das patas
+    cor_patas = (210, 155, 45)
 
-    pygame.draw.rect(sprite, (210, 155, 45), (13, 30, 5, 2))
-    pygame.draw.rect(sprite, (210, 155, 45), (22, 30, 5, 2))
+    if estado == "andando":
 
+        deslocamentos = [-3, 0, 3, 0]
+        passo = deslocamentos[quadro % 4]
+
+        pygame.draw.line(
+            sprite, cor_patas,
+            (14, 25), (14 + passo, 30), 2
+        )
+
+        pygame.draw.line(
+            sprite, cor_patas,
+            (23, 25), (23 - passo, 30), 2
+        )
+
+        pygame.draw.rect(
+            sprite, cor_patas,
+            (13 + passo, 30, 5, 2)
+        )
+
+        pygame.draw.rect(
+            sprite, cor_patas,
+            (22 - passo, 30, 5, 2)
+        )
+
+    elif estado == "pulando":
+
+        pygame.draw.line(
+            sprite, cor_patas,
+            (14, 25), (17, 28), 2
+        )
+
+        pygame.draw.line(
+            sprite, cor_patas,
+            (23, 25), (26, 28), 2
+        )
+
+    else:
+
+        pygame.draw.rect(
+            sprite, cor_patas, (13, 25, 2, 6)
+        )
+
+        pygame.draw.rect(
+            sprite, cor_patas, (22, 25, 2, 6)
+        )
+
+        pygame.draw.rect(
+            sprite, cor_patas, (13, 30, 5, 2)
+        )
+
+        pygame.draw.rect(
+            sprite, cor_patas, (22, 30, 5, 2)
+        )
     return pygame.transform.scale(sprite, (64, 64))
 
 
 # Criar sprite do robô
-def criar_robo():
+def criar_robo(quadro=0):
 
     sprite = pygame.Surface((24, 24), pygame.SRCALPHA)
 
@@ -85,17 +145,34 @@ def criar_robo():
     # Visor
     pygame.draw.rect(sprite, (20, 25, 35), (6, 7, 12, 6))
 
-    # Olhos vermelhos
-    pygame.draw.rect(sprite, (255, 40, 40), (7, 8, 3, 3))
-    pygame.draw.rect(sprite, (255, 40, 40), (14, 8, 3, 3))
+    # Olhos piscando
+    cor_olhos = (255, 40, 40)
+
+    if quadro == 2:
+        cor_olhos = (150, 20, 20)
+
+    pygame.draw.rect(sprite, cor_olhos, (7, 8, 3, 3))
+    pygame.draw.rect(sprite, cor_olhos, (14, 8, 3, 3))
 
     # Antena
     pygame.draw.rect(sprite, (70, 75, 85), (11, 0, 2, 4))
     pygame.draw.rect(sprite, (255, 60, 60), (10, 0, 4, 2))
 
-    # Rodas
+    # Rodas animadas
     pygame.draw.rect(sprite, (25, 25, 30), (4, 19, 6, 5))
     pygame.draw.rect(sprite, (25, 25, 30), (14, 19, 6, 5))
+
+    deslocamento = quadro % 3
+
+    pygame.draw.rect(
+        sprite, (130, 130, 140),
+        (5 + deslocamento, 20, 2, 3)
+    )
+
+    pygame.draw.rect(
+        sprite, (130, 130, 140),
+        (15 + deslocamento, 20, 2, 3)
+    )
 
     return pygame.transform.scale(sprite, (40, 40))
 
@@ -262,3 +339,16 @@ def desenhar_plataforma(tela, rect, camera_x):
             (x, desenho.top + 6),
             (x, desenho.bottom)
         )
+
+# Animação dos milhos
+def desenhar_milho(tela, sprite, milho, camera_x, tempo):
+
+    oscilacao = math.sin(tempo / 200 + milho.x) * 4
+
+    tela.blit(
+        sprite,
+        (
+            milho.x - camera_x,
+            milho.y + round(oscilacao)
+        )
+    )

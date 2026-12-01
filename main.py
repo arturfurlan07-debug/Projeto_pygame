@@ -1,4 +1,4 @@
-
+import random
 import pygame
 
 from configuracoes import *
@@ -10,14 +10,14 @@ from visual import (
     criar_milho,
     desenhar_fundo,
     desenhar_chao,
-    desenhar_plataforma
+    desenhar_plataforma,
+    desenhar_milho
 )
-
 pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V0.7")
+pygame.display.set_caption("Galo da Fatec - V0.8")
 
 relogio = pygame.time.Clock()
 
@@ -49,10 +49,24 @@ inimigos[6].limite_direito = 2900
 
 # Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
-sprite_galo = criar_galo()
+
+# Animações do jogador
+sprites_parado = [
+    criar_galo(i, "parado") for i in range(3)
+]
+
+sprites_andando = [
+    criar_galo(i, "andando") for i in range(4)
+]
+
+sprite_pulando = criar_galo(0, "pulando")
+
 sprite_milho = criar_milho()
 
 direcao_jogador = 1
+movimento_x = 0
+
+particulas = []
 
 velocidade_y = 0
 no_chao = True
@@ -103,6 +117,11 @@ def reiniciar_jogo():
     global velocidade_y, no_chao, ultimo_dano
     global camera_x, game_over, vitoria
     global posicao_checkpoint, checkpoint_ativo
+    global direcao_jogador, movimento_x
+    particulas.clear()
+
+    direcao_jogador = 1
+    movimento_x = 0
 
     chao, plataformas, milhos, checkpoints, chegada = criar_mapa()
 
@@ -153,6 +172,48 @@ def desenhar_texto(texto, fonte_texto, cor, y):
 
     tela.blit(superficie, retangulo)
 
+
+# Criar partículas
+def criar_particulas(x, y, cor):
+
+    for _ in range(12):
+
+        particulas.append({
+            "x": float(x),
+            "y": float(y),
+            "vx": random.uniform(-3, 3),
+            "vy": random.uniform(-5, -1),
+            "tempo": 25,
+            "cor": cor
+        })
+
+
+# Atualizar e desenhar partículas
+def atualizar_particulas():
+
+    for particula in particulas[:]:
+
+        particula["x"] += particula["vx"]
+        particula["y"] += particula["vy"]
+
+        particula["vy"] += 0.25
+        particula["tempo"] -= 1
+
+        if particula["tempo"] <= 0:
+
+            particulas.remove(particula)
+
+        else:
+
+            pygame.draw.circle(
+                tela,
+                particula["cor"],
+                (
+                    int(particula["x"] - camera_x),
+                    int(particula["y"])
+                ),
+                3
+            )
 
 # Loop principal
 while executando:
@@ -268,6 +329,12 @@ while executando:
                         velocidade_y = -10
                         no_chao = False
 
+                        criar_particulas(
+                            inimigo.rect.centerx,
+                            inimigo.rect.centery,
+                            (150, 160, 170)
+                        )
+
                         inimigos.remove(inimigo)
                         pontuacao += 100
 
@@ -283,6 +350,12 @@ while executando:
                 for milho in milhos[:]:
 
                     if jogador.colliderect(milho):
+
+                        criar_particulas(
+                            milho.centerx,
+                            milho.centery,
+                            AMARELO
+                        )
 
                         milhos.remove(milho)
 
@@ -333,11 +406,15 @@ while executando:
     for plataforma in plataformas:
         desenhar_plataforma(tela, plataforma, camera_x)
 
-    # Desenhar milhos
+    # Desenhar milhos animados
     for milho in milhos:
-        tela.blit(
+
+        desenhar_milho(
+            tela,
             sprite_milho,
-            milho.move(-camera_x, 0)
+            milho,
+            camera_x,
+            tempo_atual
         )
     # Desenhar checkpoints
     for indice, checkpoint in enumerate(checkpoints):
@@ -387,15 +464,29 @@ while executando:
         tempo_atual - ultimo_dano < TEMPO_INVULNERAVEL
     )
 
-    # Desenhar jogador
+    # Desenhar jogador animado
     if not invulneravel or tempo_atual // 100 % 2 == 0:
 
-        imagem_galo = sprite_galo
+        if not no_chao:
+
+            imagem_galo = sprite_pulando
+
+        elif movimento_x != 0 and not game_over and not vitoria:
+
+            quadro = (tempo_atual // 100) % len(sprites_andando)
+
+            imagem_galo = sprites_andando[quadro]
+
+        else:
+
+            quadro = (tempo_atual // 250) % len(sprites_parado)
+
+            imagem_galo = sprites_parado[quadro]
 
         if direcao_jogador == -1:
 
             imagem_galo = pygame.transform.flip(
-                sprite_galo, True, False
+                imagem_galo, True, False
             )
 
         tela.blit(
@@ -405,6 +496,8 @@ while executando:
                 jogador.bottom - 64
             )
         )
+     # Efeitos visuais
+    atualizar_particulas()    
     # Interface
     texto_vidas = fonte.render(
         f"Vidas: {vidas}", True, PRETO
