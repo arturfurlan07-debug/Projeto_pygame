@@ -1,4 +1,4 @@
-
+from fases import FASES
 import pygame
 
 from visual import criar_robo
@@ -55,15 +55,9 @@ class Inimigo:
         )
 
 
-def criar_inimigos():
+def criar_inimigos(fase=0):
 
     return [
-        Inimigo(500, 460, 480, 700),
-        Inimigo(950, 460, 900, 1080),
-        Inimigo(1250, 460, 1200, 1330),
-        Inimigo(1800, 460, 1790, 2000),
-        Inimigo(2160, 300, 2120, 2270),
-        Inimigo(2380, 220, 2340, 2490),
-        Inimigo(2900, 460, 2850, 3080),
-        Inimigo(3650, 460, 3550, 3900)
+        Inimigo(*dados)
+        for dados in FASES[fase]["inimigos"]
     ]

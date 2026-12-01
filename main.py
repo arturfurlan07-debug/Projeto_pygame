@@ -6,7 +6,7 @@ from sons import Sons
 from configuracoes import *
 from mapa import criar_mapa
 from inimigos import criar_inimigos
-
+from fases import FASES
 from visual import (
     criar_galo,
     criar_milho,
@@ -19,7 +19,7 @@ pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V0.9")
+pygame.display.set_caption("Galo da Fatec - V1.1")
 
 relogio = pygame.time.Clock()
 
@@ -34,25 +34,13 @@ inicio_pausa = 0
 CINZA = (120, 120, 120)
 VERDE_CHECKPOINT = (30, 200, 80)
 
+# Fase atual
+fase_atual = 0
+
 # Criar cenário
-chao, plataformas, milhos, checkpoints, chegada = criar_mapa()
+chao, plataformas, milhos, checkpoints, chegada = criar_mapa(fase_atual)
 
-inimigos = criar_inimigos()
-
-# Ajustar inimigos para o novo mapa
-inimigos[1].limite_direito = 1000
-
-inimigos[2].rect.x = 1290
-inimigos[2].limite_esquerdo = 1290
-inimigos[2].limite_direito = 1440
-
-inimigos[3].rect.x = 1750
-inimigos[3].limite_esquerdo = 1700
-inimigos[3].limite_direito = 1850
-
-inimigos[6].rect.x = 2800
-inimigos[6].limite_esquerdo = 2750
-inimigos[6].limite_direito = 2900
+inimigos = criar_inimigos(fase_atual)
 
 # Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
@@ -120,6 +108,7 @@ def receber_dano():
 # Função para reiniciar o jogo
 def reiniciar_jogo():
 
+    global total_milhos
     global chao, plataformas, milhos, checkpoints, chegada
     global inimigos, vidas, pontuacao, milhos_coletados
     global velocidade_y, no_chao, ultimo_dano
@@ -131,24 +120,12 @@ def reiniciar_jogo():
     direcao_jogador = 1
     movimento_x = 0
 
-    chao, plataformas, milhos, checkpoints, chegada = criar_mapa()
+    chao, plataformas, milhos, checkpoints, chegada = criar_mapa(fase_atual)
 
-    inimigos = criar_inimigos()
+    inimigos = criar_inimigos(fase_atual)
 
-    # Ajustar patrulhamento ao novo mapa
-    inimigos[1].limite_direito = 1000
+    total_milhos = len(milhos)
 
-    inimigos[2].rect.x = 1290
-    inimigos[2].limite_esquerdo = 1290
-    inimigos[2].limite_direito = 1440
-
-    inimigos[3].rect.x = 1750
-    inimigos[3].limite_esquerdo = 1700
-    inimigos[3].limite_direito = 1850
-
-    inimigos[6].rect.x = 2800
-    inimigos[6].limite_esquerdo = 2750
-    inimigos[6].limite_direito = 2900
 
     jogador.topleft = (100, 450)
 
@@ -253,8 +230,7 @@ while executando:
 
                 if opcao == "Jogar":
 
-                    reiniciar_jogo()
-                    estado = "jogo"
+                    estado = "fases"
 
                 elif opcao == "Controles":
 
@@ -263,6 +239,40 @@ while executando:
                 elif opcao == "Sair":
 
                     executando = False
+            # Selecao de fases
+            elif estado == "fases":
+
+                if evento.key == pygame.K_ESCAPE:
+
+                    estado = "menu"
+
+                else:
+
+                    escolha = menu.navegar_fases(
+                        evento.key
+                    )
+
+                    if evento.key in (
+                        pygame.K_UP,
+                        pygame.K_DOWN,
+                        pygame.K_LEFT,
+                        pygame.K_RIGHT,
+                        pygame.K_w,
+                        pygame.K_a,
+                        pygame.K_s,
+                        pygame.K_d,
+                        pygame.K_RETURN
+                    ):
+
+                        sons.tocar("menu")
+
+                    if escolha is not None:
+
+                        fase_atual = escolha
+
+                        reiniciar_jogo()
+
+                        estado = "jogo"
 
             # Tela de controles
             elif estado == "controles":
@@ -300,9 +310,23 @@ while executando:
 
                         reiniciar_jogo()
 
-                    elif evento.key in (
-                        pygame.K_m, pygame.K_ESCAPE
-                    ):
+                    elif evento.key == pygame.K_RETURN and vitoria:
+
+                        if fase_atual < len(FASES) - 1:
+
+                            fase_atual += 1
+
+                            reiniciar_jogo()
+
+                        else:
+
+                            estado = "fases"
+
+                    elif evento.key == pygame.K_m:
+
+                        estado = "fases"
+
+                    elif evento.key == pygame.K_ESCAPE:
 
                         estado = "menu"
 
@@ -334,7 +358,15 @@ while executando:
         relogio.tick(FPS)
 
         continue
+    # Exibir selecao de fases
+    if estado == "fases":
 
+        menu.desenhar_fases(tela)
+
+        pygame.display.flip()
+        relogio.tick(FPS)
+
+        continue
     # Exibir controles
     if estado == "controles":
 
@@ -389,6 +421,8 @@ while executando:
         # Gravidade
         velocidade_y += GRAVIDADE
 
+        velocidade_antes_colisao = velocidade_y
+
         jogador.y += round(velocidade_y)
 
         no_chao = False
@@ -434,7 +468,7 @@ while executando:
                 if jogador.colliderect(inimigo.rect):
 
                     # Ataque por cima
-                    if velocidade_y > 0 and posicao_anterior.bottom <= inimigo.rect.top:
+                    if velocidade_antes_colisao > 0 and posicao_anterior.bottom <= inimigo.rect.top:
 
                         jogador.bottom = inimigo.rect.top
                         velocidade_y = -10
@@ -628,7 +662,7 @@ while executando:
     )
 
     texto_checkpoint = fonte.render(
-        f"Checkpoint: {checkpoint_ativo + 1}/2",
+        f"Checkpoint: {checkpoint_ativo + 1}/{len(checkpoints)}",
         True,
         PRETO
     )
@@ -637,6 +671,18 @@ while executando:
     tela.blit(texto_pontos, (200, 20))
     tela.blit(texto_milhos, (430, 20))
     tela.blit(texto_checkpoint, (680, 20))
+    texto_fase = fonte.render(
+        f"Fase {fase_atual + 1} - {FASES[fase_atual]['nome']}",
+        True,
+        PRETO
+    )
+
+    tela.blit(
+        texto_fase,
+        texto_fase.get_rect(
+            center=(LARGURA // 2, 105)
+        )
+    )
 
     # Tela de vitória ou derrota
     if game_over or vitoria:
@@ -690,12 +736,25 @@ while executando:
         )
 
         desenhar_texto(
-            "Pressione M ou ESC para voltar ao menu",
+            "M - Selecao de fases | ESC - Menu principal",
             fonte,
             BRANCO,
             420
         )
+        if vitoria:
 
+            mensagem = "ENTER - Proxima fase"
+
+            if fase_atual == len(FASES) - 1:
+
+                mensagem = "ENTER - Selecao de fases"
+
+            desenhar_texto(
+                mensagem,
+                fonte,
+                AMARELO,
+                470
+            )
     # Atualizar tela
     pygame.display.flip()
     relogio.tick(FPS)
