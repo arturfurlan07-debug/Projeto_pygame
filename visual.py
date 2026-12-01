@@ -206,8 +206,7 @@ def criar_milho():
 
     return pygame.transform.scale(sprite, (20, 25))
 
-
-# Desenhar fundo inspirado nos corredores da Fatec
+ # Desenhar fundo inspirado nos corredores da Fatec
 def desenhar_fundo(tela, camera_x):
 
     tela.fill((220, 220, 225))

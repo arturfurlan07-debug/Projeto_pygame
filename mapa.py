@@ -2,73 +2,101 @@
 import pygame
 
 from configuracoes import LARGURA_MAPA
+from fases import FASES
 
 
-def criar_mapa():
+def criar_mapa(fase=0):
 
-    # Chão dividido em partes, formando buracos
-    chao = [
-        pygame.Rect(0, 500, 1000, 100),
-        pygame.Rect(1100, 500, 750, 100),
-        pygame.Rect(1970, 500, 930, 100),
-        pygame.Rect(3030, 500, 970, 100)
-    ]
+    dados = FASES[fase]
 
-    # Plataformas e obstáculos
+    # Criar o chão com buracos
+    chao = []
+    inicio = 0
+
+    for esquerda, direita in dados["buracos"]:
+
+        chao.append(
+            pygame.Rect(
+                inicio, 500,
+                esquerda - inicio, 100
+            )
+        )
+
+        inicio = direita
+
+    chao.append(
+        pygame.Rect(
+            inicio, 500,
+            LARGURA_MAPA - inicio, 100
+        )
+    )
+
+    # Criar plataformas
     plataformas = [
-        pygame.Rect(300, 420, 150, 20),
-        pygame.Rect(520, 340, 150, 20),
-        pygame.Rect(740, 420, 150, 20),
-
-        pygame.Rect(1200, 440, 80, 60),
-        pygame.Rect(1450, 410, 100, 90),
-        pygame.Rect(1600, 420, 180, 20),
-
-        pygame.Rect(1900, 420, 150, 20),
-        pygame.Rect(2120, 340, 150, 20),
-        pygame.Rect(2340, 260, 150, 20),
-        pygame.Rect(2560, 340, 150, 20),
-        pygame.Rect(2780, 420, 120, 20),
-
-        pygame.Rect(3100, 460, 100, 40),
-        pygame.Rect(3200, 420, 100, 80),
-        pygame.Rect(3300, 380, 100, 120),
-        pygame.Rect(3400, 340, 100, 160)
+        pygame.Rect(*plataforma)
+        for plataforma in dados["plataformas"]
     ]
 
-    # Milhos coletáveis
-    posicoes_milhos = [
-        (200, 465),
-        (350, 385),
-        (570, 305),
-        (790, 385),
-        (1040, 380),
-        (1230, 405),
-        (1490, 375),
-        (1650, 385),
-        (1950, 385),
-        (2170, 305),
-        (2390, 225),
-        (2610, 305),
-        (2830, 385),
-        (3440, 305),
-        (3750, 465)
-    ]
-
+    # Milhos sobre as plataformas
     milhos = []
 
-    for x, y in posicoes_milhos:
-        milhos.append(pygame.Rect(x, y, 20, 25))
+    for plataforma in plataformas:
 
-    # Pontos de salvamento
-    checkpoints = [
-        pygame.Rect(1555, 400, 30, 100),
-        pygame.Rect(2700, 400, 30, 100)
-    ]
+        milhos.append(
+            pygame.Rect(
+                plataforma.centerx - 10,
+                plataforma.top - 35,
+                20, 25
+            )
+        )
+
+    # Milhos espalhados pelo chão
+    for x in range(200, LARGURA_MAPA - 200, 400):
+
+        milho = pygame.Rect(x, 465, 20, 25)
+
+        tem_chao = any(
+            parte.left <= milho.left
+            and parte.right >= milho.right
+            for parte in chao
+        )
+
+        if tem_chao and not any(
+            milho.colliderect(plataforma)
+            for plataforma in plataformas
+        ):
+            milhos.append(milho)
+
+    # Criar checkpoints em locais seguros
+    checkpoints = []
+
+    for posicao in [1500, 2700]:
+
+        for x in range(posicao, posicao + 400, 10):
+
+            area = pygame.Rect(x - 10, 450, 50, 50)
+
+            tem_chao = any(
+                parte.left <= area.left
+                and parte.right >= area.right
+                for parte in chao
+            )
+
+            if tem_chao and not any(
+                area.colliderect(plataforma)
+                for plataforma in plataformas
+            ):
+
+                checkpoints.append(
+                    pygame.Rect(x, 400, 30, 100)
+                )
+
+                break
 
     # Bandeira de chegada
     chegada = pygame.Rect(
-        LARGURA_MAPA - 100, 350, 40, 150
+        LARGURA_MAPA - 100,
+        350, 40, 150
     )
 
     return chao, plataformas, milhos, checkpoints, chegada
