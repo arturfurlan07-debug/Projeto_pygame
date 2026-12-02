@@ -651,7 +651,8 @@ def desenhar_hud(
     tela, vidas, pontuacao,
     milhos_coletados, total_milhos,
     nome_fase, checkpoint_ativo,
-    total_checkpoints
+    total_checkpoints,
+    robos_derrotados, minimo_robos
 ):
     largura = tela.get_width()
 
@@ -727,3 +728,18 @@ def desenhar_hud(
     )
 
     tela.blit(texto, (25, 62))
+    # Objetivo de robôs derrotados
+    objetivo_concluido = robos_derrotados >= minimo_robos
+
+    cor = (
+        (140, 220, 165)
+        if objetivo_concluido
+        else (255, 225, 100)
+    )
+
+    texto = fonte_pequena.render(
+        f"Objetivo: {robos_derrotados}/{minimo_robos} robôs",
+        True, cor
+    )
+
+    tela.blit(texto, (300, 62))

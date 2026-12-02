@@ -918,14 +918,23 @@ while executando:
                                 encontrar_posicao_segura(checkpoint)
                             )
 
+                # Verificar objetivo da fase
+                total_robos = len(FASES[fase_atual]["inimigos"])
+
+                robos_derrotados = total_robos - len(inimigos)
+
+                minimo_robos = FASES[fase_atual]["minimo_robos"]
+
                 # Verificar vitória
                 if jogador.colliderect(chegada):
 
-                    vitoria = True
-                    sons.tocar("vitoria")
+                    if robos_derrotados >= minimo_robos:
 
-                    # Pontos extras por concluir a fase
-                    pontuacao += 500
+                        vitoria = True
+                        sons.tocar("vitoria")
+
+                        # Pontos extras por concluir a fase
+                        pontuacao += 500
 
         # Atualizar câmera
         camera_x = jogador.centerx - LARGURA // 2
@@ -1090,7 +1099,45 @@ while executando:
                 inimigo.rect.move(-int(camera_x), 0),
                 2
             )
+    # Objetivo de combate
+    total_robos = len(FASES[fase_atual]["inimigos"])
 
+    robos_derrotados = total_robos - len(inimigos)
+
+    minimo_robos = FASES[fase_atual]["minimo_robos"]
+
+    robos_faltantes = max(
+        0, minimo_robos - robos_derrotados
+    )
+
+    # Avisar caso o objetivo não tenha sido cumprido
+    if (
+        jogador.colliderect(chegada)
+        and robos_faltantes > 0
+        and not game_over
+    ):
+
+        painel = pygame.Rect(200, 110, 600, 85)
+
+        pygame.draw.rect(
+            tela, (30, 35, 45),
+            painel, border_radius=10
+        )
+
+        pygame.draw.rect(
+            tela, AMARELO,
+            painel, 2, border_radius=10
+        )
+
+        desenhar_texto(
+            "Objetivo incompleto!",
+            fonte, AMARELO, 135
+        )
+
+        desenhar_texto(
+            f"Derrote mais {robos_faltantes} robô(s).",
+            fonte, BRANCO, 170
+        )
     # Interface do jogador
     desenhar_hud(
         tela,
@@ -1100,7 +1147,9 @@ while executando:
         total_milhos,
         FASES[fase_atual]["nome"],
         checkpoint_ativo,
-        len(checkpoints)
+        len(checkpoints),
+        robos_derrotados,
+        minimo_robos
     )
 
 

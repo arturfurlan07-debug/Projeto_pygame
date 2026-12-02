@@ -297,7 +297,7 @@ class Menu:
         )
 
         versao = self.fonte_pequena.render(
-            "V2.1", True, self.dourado
+            "V2.2", True, self.dourado
         )
 
         tela.blit(

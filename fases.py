@@ -3,6 +3,7 @@ FASES = [
     {
         "nome": "Recepcao",
         "descricao": "Explore a entrada da Fatec.",
+        "minimo_robos": 2,
         "buracos": [
             (1800, 1900)
         ],
@@ -24,6 +25,7 @@ FASES = [
     {
         "nome": "Escadaria",
         "descricao": "Suba os degraus da Fatec.",
+        "minimo_robos": 2,
         "buracos": [
             (2000, 2120)
         ],
@@ -55,6 +57,7 @@ FASES = [
     {
         "nome": "Arquibancada",
         "descricao": "Pule pelos bancos do campus.",
+        "minimo_robos": 3,
         "buracos": [
             (1600, 1720),
             (2900, 3020)
@@ -84,6 +87,7 @@ FASES = [
     {
         "nome": "Auditorio",
         "descricao": "Atravesse as poltronas e o palco.",
+        "minimo_robos": 4,
         "buracos": [
             (1400, 1520),
             (2600, 2730)
@@ -112,6 +116,7 @@ FASES = [
     {
         "nome": "Sala de aula 01",
         "descricao": "Explore as salas do segundo andar.",
+        "minimo_robos": 5,
         "buracos": [],
         "plataformas": [
             (400, 420, 140, 80),
@@ -138,6 +143,7 @@ FASES = [
     {
         "nome": "Laboratorio de IA",
         "descricao": "Atravesse as bancadas do laboratorio.",
+        "minimo_robos": 4,
         "buracos": [
             (1000, 1130),
             (2100, 2230),
