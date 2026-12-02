@@ -297,7 +297,7 @@ class Menu:
         )
 
         versao = self.fonte_pequena.render(
-            "V2.0", True, self.dourado
+            "V2.1", True, self.dourado
         )
 
         tela.blit(
@@ -326,7 +326,7 @@ class Menu:
             ("ENTER / E", "Avancar dialogo"),
             ("P / ESC", "Pausar ou continuar"),
             ("R", "Reiniciar na pausa ou resultado"),
-            ("M", "Voltar ao menu na pausa ou resultado"),
+            ("M", "Menu na pausa / Fases no resultado"),
             ("F2", "Ativar ou desativar musica"),
             ("F4 / F5", "Diminuir / aumentar volume"),
             ("F3", "Exibir colisoes"),

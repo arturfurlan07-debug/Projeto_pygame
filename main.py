@@ -30,7 +30,7 @@ tela = pygame.display.set_mode(
 )
 
 pygame.display.set_icon(criar_galo())
-pygame.display.set_caption("Galo da Fatec - V2.1w")
+pygame.display.set_caption("Galo da Fatec - V2.1")
 
 relogio = pygame.time.Clock()
 
@@ -456,6 +456,9 @@ while executando:
                 sons.ajustar_volume(0.10)
                 volume_ate = tempo_atual + 2000
                 continue
+
+            # Exibir ou ocultar colisoes
+            if evento.key == pygame.K_F3:
 
                 mostrar_colisoes = not mostrar_colisoes
                 continue
