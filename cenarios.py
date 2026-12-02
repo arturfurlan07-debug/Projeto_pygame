@@ -255,27 +255,6 @@ def recepcao(tela, camera_x):
             ]
         )
 
-    # Bancos azuis do corredor
-    for x in [750, 1800, 2900]:
-
-        pygame.draw.rect(
-            tela, azul_banco,
-            (x - camera, 405, 180, 35),
-            border_radius=4
-        )
-
-        pygame.draw.rect(
-            tela, (65, 115, 190),
-            (x - 5 - camera, 440, 190, 15)
-        )
-
-        for pe in [10, 165]:
-
-            pygame.draw.rect(
-                tela, metal,
-                (x + pe - camera, 455, 8, 45)
-            )
-
     # Placa de identificação
     fonte = pygame.font.Font(None, 40)
 
@@ -418,45 +397,6 @@ def escadaria(tela, camera_x):
             (x + 27, 70, 8, 430)
         )
 
-    # Corrimão acompanhando os degraus
-    pontos = [
-        (400, 355),
-        (500, 315),
-        (600, 275),
-        (700, 235),
-        (800, 195),
-        (1000, 195),
-        (1180, 195)
-    ]
-
-    pontos = [
-        (x - camera, y)
-        for x, y in pontos
-    ]
-
-    pygame.draw.lines(
-        tela, metal,
-        False, pontos, 7
-    )
-
-    # Suportes do corrimão
-    suportes = [
-        (400, 460),
-        (500, 420),
-        (600, 380),
-        (700, 340),
-        (800, 300),
-        (900, 300),
-        (1000, 300),
-        (1180, 300)
-    ]
-
-    for x, y in suportes:
-
-        pygame.draw.rect(
-            tela, metal,
-            (x - camera, y - 105, 6, 105)
-        )
 
     # Placa indicativa
     placa = pygame.Rect(
@@ -605,34 +545,6 @@ def arquibancada(tela, camera_x):
             (x - camera, 70, 35, 430)
         )
 
-    # Arquibancadas decorativas
-    for x in [350, 1500, 2600]:
-
-        x -= camera
-
-        for i in range(4):
-
-            y = 460 - i * 45
-            largura = 500 - i * 100
-
-            pygame.draw.rect(
-                tela, (155, 110, 75),
-                (x + i * 50, y, largura, 40)
-            )
-
-            pygame.draw.rect(
-                tela, (195, 150, 105),
-                (x + i * 50, y, largura, 8)
-            )
-
-            for detalhe in range(0, largura, 35):
-
-                pygame.draw.line(
-                    tela, (125, 85, 55),
-                    (x + i * 50 + detalhe, y + 8),
-                    (x + i * 50 + detalhe, y + 38),
-                    2
-                )
 
     # Placa
     fonte = pygame.font.Font(None, 30)
@@ -715,12 +627,12 @@ def auditorio(tela, camera_x):
     # Tela de projeção
     pygame.draw.rect(
         tela, (30, 30, 35),
-        (450 - camera, 100, 650, 240)
+        (1800 - camera, 100, 500, 240)
     )
 
     pygame.draw.rect(
         tela, (230, 230, 225),
-        (460 - camera, 110, 630, 220)
+        (1810 - camera, 110, 480, 220)
     )
 
     fonte = pygame.font.Font(None, 45)
@@ -733,7 +645,7 @@ def auditorio(tela, camera_x):
     tela.blit(
         texto,
         texto.get_rect(
-            center=(775 - camera, 180)
+            center=(2050 - camera, 180)
         )
     )
 
@@ -747,12 +659,12 @@ def auditorio(tela, camera_x):
     tela.blit(
         texto,
         texto.get_rect(
-            center=(775 - camera, 230)
+            center=(2050 - camera, 230)
         )
     )
 
     # Cortinas do palco
-    for inicio in [330, 1100]:
+    for inicio in [1680, 2300]:
 
         for i in range(0, 120, 15):
 
@@ -762,62 +674,6 @@ def auditorio(tela, camera_x):
                 tela, cor,
                 (inicio + i - camera, 70, 15, 390)
             )
-
-    # Palco decorativo
-    pygame.draw.rect(
-        tela, (100, 70, 50),
-        (330 - camera, 460, 890, 40)
-    )
-
-    pygame.draw.rect(
-        tela, (160, 115, 75),
-        (330 - camera, 455, 890, 8)
-    )
-
-    # Poltronas do auditório
-    for x in range(1350, 4000, 95):
-
-        x -= camera
-
-        pygame.draw.rect(
-            tela, (90, 30, 45),
-            (x, 390, 65, 85),
-            border_radius=8
-        )
-
-        pygame.draw.rect(
-            tela, (155, 55, 75),
-            (x + 5, 395, 55, 65),
-            border_radius=6
-        )
-
-        pygame.draw.rect(
-            tela, (175, 65, 85),
-            (x - 3, 460, 71, 18),
-            border_radius=4
-        )
-
-        # Braços
-        pygame.draw.rect(
-            tela, (45, 40, 45),
-            (x - 6, 445, 12, 35)
-        )
-
-        pygame.draw.rect(
-            tela, (45, 40, 45),
-            (x + 59, 445, 12, 35)
-        )
-
-        # Pés
-        pygame.draw.rect(
-            tela, (45, 40, 45),
-            (x + 10, 478, 8, 22)
-        )
-
-        pygame.draw.rect(
-            tela, (45, 40, 45),
-            (x + 47, 478, 8, 22)
-        )
 
 
 # Plataformas do auditório
@@ -944,41 +800,6 @@ def sala_aula(tela, camera_x):
             (x + 110, 360, 12, 6)
         )
 
-        # Mesas e cadeiras decorativas
-        for i in range(160, 900, 140):
-
-            # Cadeira
-            pygame.draw.rect(
-                tela, (55, 110, 85),
-                (x + i + 75, 390, 40, 55),
-                border_radius=4
-            )
-
-            pygame.draw.rect(
-                tela, metal,
-                (x + i + 80, 445, 5, 55)
-            )
-
-            pygame.draw.rect(
-                tela, metal,
-                (x + i + 105, 445, 5, 55)
-            )
-
-            # Mesa
-            pygame.draw.rect(
-                tela, madeira,
-                (x + i, 415, 100, 10)
-            )
-
-            pygame.draw.rect(
-                tela, metal,
-                (x + i + 8, 425, 7, 75)
-            )
-
-            pygame.draw.rect(
-                tela, metal,
-                (x + i + 85, 425, 7, 75)
-            )
 
         # Relógio da sala
         pygame.draw.circle(
@@ -1102,56 +923,6 @@ def laboratorio(tela, camera_x):
                 (x + 195, 130 + i * 18, largura, 5)
             )
 
-        # Bancada
-        pygame.draw.rect(
-            tela, (110, 120, 140),
-            (x + 155, 420, 320, 15)
-        )
-
-        # Pés da bancada
-        for pe in [165, 455]:
-
-            pygame.draw.rect(
-                tela, (60, 70, 85),
-                (x + pe, 435, 10, 65)
-            )
-
-        # Computadores
-        for i in [175, 320]:
-
-            pygame.draw.rect(
-                tela, (25, 30, 40),
-                (x + i, 330, 120, 70)
-            )
-
-            pygame.draw.rect(
-                tela, (35, 100, 115),
-                (x + i + 6, 336, 108, 58)
-            )
-
-            for linha in range(4):
-
-                pygame.draw.rect(
-                    tela, (75, 220, 165),
-                    (
-                        x + i + 15,
-                        345 + linha * 12,
-                        80 - linha * 8,
-                        4
-                    )
-                )
-
-            # Suporte
-            pygame.draw.rect(
-                tela, (45, 50, 60),
-                (x + i + 55, 400, 10, 20)
-            )
-
-            # Teclado
-            pygame.draw.rect(
-                tela, (35, 40, 50),
-                (x + i + 15, 415, 90, 5)
-            )
 
     # Placa do laboratório
     fonte = pygame.font.Font(None, 32)
@@ -1204,28 +975,206 @@ def desenhar_bancada(tela, plataforma, camera_x):
     )
 
 
-# Selecionar a aparência da plataforma
+
+# Banco azul da recepção
+def desenhar_banco(tela, plataforma, camera_x):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    # Assento
+    pygame.draw.rect(
+        tela, (40, 85, 155),
+        (rect.x, rect.y, rect.width, 18),
+        border_radius=4
+    )
+
+    # Brilho superior
+    pygame.draw.rect(
+        tela, (85, 135, 205),
+        (rect.x + 3, rect.y, rect.width - 6, 5),
+        border_radius=3
+    )
+
+    # Pés metálicos
+    for x in [rect.x + 10, rect.right - 18]:
+
+        pygame.draw.rect(
+            tela, (65, 70, 80),
+            (x, rect.y + 18, 8, rect.height - 18)
+        )
+
+
+# Corrimão alinhado ao degrau
+def desenhar_escada_com_corrimao(
+    tela, plataforma, camera_x
+):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    metal = (85, 90, 100)
+
+    # Corrimão
+    pygame.draw.line(
+        tela, metal,
+        (rect.left, rect.top - 100),
+        (rect.right, rect.top - 100),
+        6
+    )
+
+    # Suportes
+    for x in range(rect.left + 5, rect.right, 65):
+
+        pygame.draw.rect(
+            tela, metal,
+            (x, rect.top - 100, 5, 100)
+        )
+
+    # Degrau físico
+    desenhar_degrau(tela, plataforma, camera_x)
+
+
+# Poltronas e palco
+def desenhar_obstaculo_auditorio(
+    tela, plataforma, camera_x
+):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    # Plataformas largas representam o palco
+    if rect.width >= 250:
+
+        desenhar_palco(tela, plataforma, camera_x)
+        return
+
+    # Encosto da poltrona
+    pygame.draw.rect(
+        tela, (100, 30, 50),
+        (rect.x + 8, rect.y, rect.width - 16, 50),
+        border_radius=8
+    )
+
+    pygame.draw.rect(
+        tela, (175, 55, 80),
+        (rect.x + 13, rect.y + 4, rect.width - 26, 42),
+        border_radius=6
+    )
+
+    # Assento
+    pygame.draw.rect(
+        tela, (150, 45, 65),
+        (rect.x, rect.y + 45, rect.width, 18),
+        border_radius=4
+    )
+
+    # Apoios
+    for x in [rect.x + 6, rect.right - 14]:
+
+        pygame.draw.rect(
+            tela, (45, 45, 55),
+            (x, rect.y + 63, 8, rect.height - 63)
+        )
+
+
+# Mesas da sala de aula
+def desenhar_mesa_real(tela, plataforma, camera_x):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    # Painel frontal da mesa
+    pygame.draw.rect(
+        tela, (125, 100, 75), rect
+    )
+
+    # Tampo
+    pygame.draw.rect(
+        tela, (175, 130, 85),
+        (rect.x, rect.y, rect.width, 12)
+    )
+
+    pygame.draw.rect(
+        tela, (215, 175, 125),
+        (rect.x, rect.y, rect.width, 4)
+    )
+
+    # Pés
+    for x in [rect.x + 8, rect.right - 16]:
+
+        pygame.draw.rect(
+            tela, (75, 80, 90),
+            (x, rect.y + 12, 8, rect.height - 12)
+        )
+
+    # Travessa de sustentação
+    pygame.draw.rect(
+        tela, (95, 100, 110),
+        (
+            rect.x + 12,
+            rect.bottom - 18,
+            rect.width - 24,
+            5
+        )
+    )
+
+
+# Bancadas do laboratório
+def desenhar_bancada_real(tela, plataforma, camera_x):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    # Tampo da bancada
+    pygame.draw.rect(
+        tela, (140, 155, 175),
+        (rect.x, rect.y, rect.width, 15)
+    )
+
+    pygame.draw.rect(
+        tela, (195, 205, 215),
+        (rect.x, rect.y, rect.width, 4)
+    )
+
+    # Estrutura inferior
+    pygame.draw.rect(
+        tela, (55, 65, 85),
+        (
+            rect.x + 5,
+            rect.y + 15,
+            rect.width - 10,
+            rect.height - 15
+        )
+    )
+
+    # Portas dos armários
+    for x in range(rect.x + 12, rect.right - 35, 45):
+
+        pygame.draw.rect(
+            tela, (80, 95, 115),
+            (x, rect.y + 23, 35, rect.height - 33)
+        )
+
+        pygame.draw.rect(
+            tela, (165, 175, 190),
+            (x + 10, rect.y + 30, 15, 4)
+        )
+
+
+# Selecionar o estilo do obstáculo
 def desenhar_plataforma_tematica(
     tela, plataforma, camera_x, fase
 ):
 
-    from visual import desenhar_plataforma
-
     estilos = [
-        desenhar_plataforma,
-        desenhar_degrau,
+        desenhar_banco,
+        desenhar_escada_com_corrimao,
         desenhar_arquibancada,
-        desenhar_palco,
-        desenhar_mesa,
-        desenhar_bancada
+        desenhar_obstaculo_auditorio,
+        desenhar_mesa_real,
+        desenhar_bancada_real
     ]
 
     estilos[fase](
         tela, plataforma, camera_x
     )
 
-
-# Selecionar o cenário da fase atual
 def desenhar_cenario(tela, camera_x, fase):
 
     cenarios = [

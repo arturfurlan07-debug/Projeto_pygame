@@ -175,7 +175,45 @@ def criar_retrato(dados):
 
 
 # Sprite pequeno para o cenário
+def criar_sprite_npc(dados):
 
+    imagem = pygame.Surface((24, 32), pygame.SRCALPHA)
+
+    cabelo = dados["cabelo"]
+    pele = dados["pele"]
+    roupa = dados["roupa"]
+
+    # Cabelo e cabeça
+    pygame.draw.rect(imagem, cabelo, (5, 1, 14, 15))
+    pygame.draw.rect(imagem, pele, (7, 4, 10, 11))
+
+    # Olhos
+    pygame.draw.rect(imagem, (30, 30, 30), (9, 8, 2, 2))
+    pygame.draw.rect(imagem, (30, 30, 30), (14, 8, 2, 2))
+
+    # Óculos
+    if dados["oculos"]:
+
+        pygame.draw.rect(imagem, (25, 25, 25), (7, 6, 5, 5), 1)
+        pygame.draw.rect(imagem, (25, 25, 25), (13, 6, 5, 5), 1)
+        pygame.draw.line(imagem, (25, 25, 25), (12, 8), (13, 8))
+
+    # Corpo
+    pygame.draw.rect(imagem, roupa, (5, 15, 14, 10))
+
+    # Braços
+    pygame.draw.rect(imagem, pele, (3, 17, 3, 8))
+    pygame.draw.rect(imagem, pele, (19, 17, 3, 8))
+
+    # Pernas
+    pygame.draw.rect(imagem, (45, 50, 65), (7, 25, 4, 5))
+    pygame.draw.rect(imagem, (45, 50, 65), (13, 25, 4, 5))
+
+    # Sapatos
+    pygame.draw.rect(imagem, (25, 25, 30), (6, 30, 6, 2))
+    pygame.draw.rect(imagem, (25, 25, 30), (13, 30, 6, 2))
+
+    # Acessórios dos personagens
     acessorio = dados.get("acessorio")
 
     # Mochila do aluno
@@ -224,7 +262,7 @@ def criar_retrato(dados):
             (10, 20, 4, 5)
         )
 
-    # Jaleco do professor de IA
+    # Jaleco do professor
     elif acessorio == "jaleco":
 
         pygame.draw.rect(
@@ -247,46 +285,9 @@ def criar_retrato(dados):
             (15, 19, 3, 3)
         )
 
-    return pygame.transform.scale(
-        imagem, (96, 128)
-    )
-
-
-    imagem = pygame.Surface((24, 32), pygame.SRCALPHA)
-
-    cabelo = dados["cabelo"]
-    pele = dados["pele"]
-    roupa = dados["roupa"]
-
-    # Cabelo e cabeça
-    pygame.draw.rect(imagem, cabelo, (5, 1, 14, 15))
-    pygame.draw.rect(imagem, pele, (7, 4, 10, 11))
-
-    # Olhos
-    pygame.draw.rect(imagem, (30, 30, 30), (9, 8, 2, 2))
-    pygame.draw.rect(imagem, (30, 30, 30), (14, 8, 2, 2))
-
-    if dados["oculos"]:
-        pygame.draw.rect(imagem, (25, 25, 25), (7, 6, 5, 5), 1)
-        pygame.draw.rect(imagem, (25, 25, 25), (13, 6, 5, 5), 1)
-        pygame.draw.line(imagem, (25, 25, 25), (12, 8), (13, 8))
-
-    # Corpo
-    pygame.draw.rect(imagem, roupa, (5, 15, 14, 10))
-
-    # Braços
-    pygame.draw.rect(imagem, pele, (3, 17, 3, 8))
-    pygame.draw.rect(imagem, pele, (19, 17, 3, 8))
-
-    # Pernas
-    pygame.draw.rect(imagem, (45, 50, 65), (7, 25, 4, 5))
-    pygame.draw.rect(imagem, (45, 50, 65), (13, 25, 4, 5))
-
-    # Sapatos
-    pygame.draw.rect(imagem, (25, 25, 30), (6, 30, 6, 2))
-    pygame.draw.rect(imagem, (25, 25, 30), (13, 30, 6, 2))
-
     return pygame.transform.scale(imagem, (96, 128))
+
+
 
 # Carregar imagens dos personagens
 def carregar_imagem(nome_arquivo, tamanho):

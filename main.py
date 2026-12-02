@@ -1,3 +1,4 @@
+mostrar_colisoes = False
 import random
 import pygame
 
@@ -26,7 +27,7 @@ pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V1.5")
+pygame.display.set_caption("Galo da Fatec - V1.6")
 
 relogio = pygame.time.Clock()
 
@@ -174,6 +175,10 @@ def reiniciar_jogo():
 
     velocidade_y = 0
     no_chao = True
+
+    ultimo_contato_chao = -1000
+    pedido_pulo = -1000
+    inicio_fala = 0
 
     ultimo_dano = -TEMPO_INVULNERAVEL
 
@@ -357,6 +362,11 @@ while executando:
             if evento.key == pygame.K_F2:
 
                 sons.alternar_musica()
+                continue
+
+            if evento.key == pygame.K_F3:
+
+                mostrar_colisoes = not mostrar_colisoes
                 continue
              # Controlar diálogo aberto
             if dialogo_aberto:
@@ -893,6 +903,35 @@ while executando:
         atualizar_particulas()
 
     desenhar_pontos_flutuantes()
+
+    # Visualização das colisões
+    if mostrar_colisoes:
+
+        for obstaculo in chao + plataformas:
+
+            pygame.draw.rect(
+                tela,
+                (0, 255, 100),
+                obstaculo.move(-int(camera_x), 0),
+                2
+            )
+
+        pygame.draw.rect(
+            tela,
+            (255, 220, 0),
+            jogador.move(-int(camera_x), 0),
+            2
+        )
+
+        for inimigo in inimigos:
+
+            pygame.draw.rect(
+                tela,
+                (255, 60, 60),
+                inimigo.rect.move(-int(camera_x), 0),
+                2
+            )
+
     # Interface do jogador
     desenhar_hud(
         tela,
