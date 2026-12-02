@@ -779,26 +779,7 @@ def sala_aula(tela, camera_x):
             (x + 577, 104), 8
         )
 
-        # Porta da sala
-        pygame.draw.rect(
-            tela, (95, 95, 100),
-            (x + 15, 180, 125, 320)
-        )
 
-        pygame.draw.rect(
-            tela, (185, 175, 155),
-            (x + 21, 186, 113, 308)
-        )
-
-        pygame.draw.rect(
-            tela, (150, 190, 205),
-            (x + 40, 205, 75, 110)
-        )
-
-        pygame.draw.rect(
-            tela, metal,
-            (x + 110, 360, 12, 6)
-        )
 
 
         # Relógio da sala
@@ -823,6 +804,81 @@ def sala_aula(tela, camera_x):
             (x + 870, 125),
             (x + 884, 130), 3
         )
+
+
+    # Portas posicionadas em locais livres
+    for numero, posicao in enumerate(
+        [65, 1240, 2440, 3660], start=1
+    ):
+
+        x = posicao - camera
+
+        # Moldura externa
+        pygame.draw.rect(
+            tela, (85, 85, 95),
+            (x, 180, 125, 320)
+        )
+
+        # Madeira da porta
+        pygame.draw.rect(
+            tela, (160, 120, 85),
+            (x + 6, 186, 113, 308)
+        )
+
+        # Detalhes da madeira
+        pygame.draw.rect(
+            tela, (185, 145, 105),
+            (x + 13, 193, 99, 294), 3
+        )
+
+        # Janela
+        pygame.draw.rect(
+            tela, (65, 75, 85),
+            (x + 23, 205, 79, 115)
+        )
+
+        pygame.draw.rect(
+            tela, (145, 195, 210),
+            (x + 28, 210, 69, 105)
+        )
+
+        # Reflexo do vidro
+        pygame.draw.polygon(
+            tela, (205, 230, 235),
+            [
+                (x + 32, 214),
+                (x + 57, 214),
+                (x + 32, 290)
+            ]
+        )
+
+        # Macaneta
+        pygame.draw.rect(
+            tela, (215, 215, 220),
+            (x + 94, 355, 16, 8),
+            border_radius=3
+        )
+
+        # Placa de identificacao
+        placa = pygame.Rect(x, 138, 125, 32)
+
+        pygame.draw.rect(
+            tela, (85, 55, 130),
+            placa, border_radius=4
+        )
+
+        fonte = pygame.font.Font(None, 23)
+
+        texto = fonte.render(
+            f"SALA {numero:02d}",
+            True, (245, 245, 245)
+        )
+
+        tela.blit(
+            texto,
+            texto.get_rect(center=placa.center)
+        )
+
 
 
 # Fase 6 - Laboratório de IA
@@ -1018,86 +1074,133 @@ def desenhar_obstaculo_auditorio(
         )
 
 
-# Mesas da sala de aula
 def desenhar_mesa_real(tela, plataforma, camera_x):
 
     rect = plataforma.move(-int(camera_x), 0)
 
-    # Painel frontal da mesa
+    x, y, w, h = rect
+
+    # Estrutura metalica
     pygame.draw.rect(
-        tela, (125, 100, 75), rect
+        tela, (65, 70, 80), rect,
+        border_radius=3
     )
 
-    # Tampo
+    # Painel frontal de madeira
     pygame.draw.rect(
-        tela, (175, 130, 85),
-        (rect.x, rect.y, rect.width, 12)
+        tela, (156, 112, 73),
+        (x + 8, y + 12, w - 16, h - 18)
     )
 
+    # Acabamento do painel
     pygame.draw.rect(
-        tela, (215, 175, 125),
-        (rect.x, rect.y, rect.width, 4)
+        tela, (185, 140, 95),
+        (x + 13, y + 17, w - 26, h - 28),
+        width=2
     )
 
-    # Pés
-    for x in [rect.x + 8, rect.right - 16]:
+    # Tampo da mesa
+    pygame.draw.rect(
+        tela, (195, 150, 100),
+        (x, y, w, 14),
+        border_radius=3
+    )
+
+    # Reflexo superior
+    pygame.draw.rect(
+        tela, (230, 190, 140),
+        (x + 3, y, w - 6, 4)
+    )
+
+    # Sombra abaixo do tampo
+    pygame.draw.rect(
+        tela, (100, 70, 45),
+        (x + 4, y + 14, w - 8, 4)
+    )
+
+    # Pes metalicos
+    for px in [x + 3, rect.right - 11]:
 
         pygame.draw.rect(
-            tela, (75, 80, 90),
-            (x, rect.y + 12, 8, rect.height - 12)
+            tela, (90, 95, 105),
+            (px, y + 14, 8, h - 14)
         )
 
-    # Travessa de sustentação
-    pygame.draw.rect(
-        tela, (95, 100, 110),
-        (
-            rect.x + 12,
-            rect.bottom - 18,
-            rect.width - 24,
-            5
+        pygame.draw.rect(
+            tela, (35, 40, 50),
+            (px - 2, rect.bottom - 5, 12, 5)
         )
-    )
 
 
-# Bancadas do laboratório
+
+
 def desenhar_bancada_real(tela, plataforma, camera_x):
 
     rect = plataforma.move(-int(camera_x), 0)
 
-    # Tampo da bancada
+    x, y, w, h = rect
+
+    # Estrutura principal
     pygame.draw.rect(
-        tela, (140, 155, 175),
-        (rect.x, rect.y, rect.width, 15)
+        tela, (40, 50, 65), rect
+    )
+
+    # Tampo metalico
+    pygame.draw.rect(
+        tela, (150, 165, 185),
+        (x, y, w, 15),
+        border_radius=3
     )
 
     pygame.draw.rect(
-        tela, (195, 205, 215),
-        (rect.x, rect.y, rect.width, 4)
+        tela, (205, 220, 230),
+        (x + 3, y, w - 6, 4)
     )
 
-    # Estrutura inferior
+    # Faixa de iluminacao
     pygame.draw.rect(
-        tela, (55, 65, 85),
-        (
-            rect.x + 5,
-            rect.y + 15,
-            rect.width - 10,
-            rect.height - 15
-        )
+        tela, (65, 185, 210),
+        (x + 5, y + 16, w - 10, 3)
     )
 
-    # Portas dos armários
-    for x in range(rect.x + 12, rect.right - 35, 45):
+    # Compartimentos inferiores
+    for px in range(x + 10, rect.right - 40, 48):
 
         pygame.draw.rect(
-            tela, (80, 95, 115),
-            (x, rect.y + 23, 35, rect.height - 33)
+            tela, (65, 80, 100),
+            (px, y + 25, 40, h - 34),
+            border_radius=3
         )
 
         pygame.draw.rect(
-            tela, (165, 175, 190),
-            (x + 10, rect.y + 30, 15, 4)
+            tela, (100, 115, 135),
+            (px + 4, y + 29, 32, h - 42),
+            width=1
         )
+
+        # Macaneta
+        pygame.draw.rect(
+            tela, (175, 190, 205),
+            (px + 12, y + 32, 16, 4)
+        )
+
+        # Indicadores de funcionamento
+        pygame.draw.circle(
+            tela, (70, 225, 155),
+            (px + 10, rect.bottom - 16), 3
+        )
+
+        pygame.draw.circle(
+            tela, (70, 160, 230),
+            (px + 21, rect.bottom - 16), 3
+        )
+
+    # Base inferior
+    pygame.draw.rect(
+        tela, (25, 30, 40),
+        (x, rect.bottom - 5, w, 5)
+    )
+
 
 
 # Selecionar o estilo do obstáculo
