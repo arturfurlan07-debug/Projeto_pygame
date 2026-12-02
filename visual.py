@@ -75,20 +75,65 @@ def criar_galo(quadro=0, estado="parado"):
         (12, 23 + movimento, 24, 16)
     )
 
+
     # Asa
-    pygame.draw.ellipse(
-        imagem, penas,
-        (15, 25 + movimento, 17, 12)
-    )
+    if estado == "planando":
 
-    for i in range(3):
+        ponta_x, ponta_y = [
+            (7, 7),
+            (4, 18),
+            (5, 35),
+            (4, 18)
+        ][quadro % 4]
 
-        pygame.draw.line(
-            imagem, verde,
-            (18 + i * 3, 29 + movimento),
-            (23 + i * 2, 34 + movimento),
-            2
+        pontos_asa = [
+            (26, 25),
+            (ponta_x, ponta_y),
+            (ponta_x - 2, ponta_y + 5),
+            (ponta_x + 3, ponta_y + 9),
+            (19, 35),
+            (28, 31)
+        ]
+
+        pygame.draw.polygon(
+            imagem, contorno, pontos_asa
         )
+
+        pygame.draw.polygon(imagem, penas, [
+            (25, 26),
+            (ponta_x + 2, ponta_y + 3),
+            (ponta_x + 4, ponta_y + 7),
+            (20, 33)
+        ])
+
+        # Detalhes das penas
+        for i in range(3):
+
+            pygame.draw.line(
+                imagem, verde,
+                (23, 27 + i * 2),
+                (
+                    ponta_x + 4 + i * 3,
+                    ponta_y + 5 + i * 2
+                ),
+                2
+            )
+
+    else:
+
+        pygame.draw.ellipse(
+            imagem, penas,
+            (15, 25 + movimento, 17, 12)
+        )
+
+        for i in range(3):
+            pygame.draw.line(
+                imagem, verde,
+                (18 + i * 3, 29 + movimento),
+                (23 + i * 2, 34 + movimento),
+                2
+            )
+
 
     # Pescoço
     pygame.draw.polygon(imagem, contorno, [
@@ -187,7 +232,7 @@ def criar_galo(quadro=0, estado="parado"):
         perna_esquerda = passos[quadro % 4]
         perna_direita = -perna_esquerda
 
-    if estado == "pulando":
+    if estado in ("pulando", "planando"):
 
         pygame.draw.lines(
             imagem, amarelo, False,

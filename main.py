@@ -74,6 +74,10 @@ sprites_andando = [
 ]
 
 sprite_pulando = criar_galo(0, "pulando")
+sprites_planando = [
+    criar_galo(i, "planando")
+    for i in range(4)
+]
 
 sprite_milho = criar_milho()
 
@@ -85,6 +89,8 @@ pontos_flutuantes = []
 
 velocidade_y = 0
 no_chao = True
+planando = False
+tempo_planar_restante = TEMPO_PLANAR
 
 ultimo_contato_chao = -1000
 pedido_pulo = -1000
@@ -114,6 +120,10 @@ def receber_dano():
     global vidas, game_over
     global velocidade_y, no_chao, ultimo_dano
     global ultimo_contato_chao, pedido_pulo
+    global planando, tempo_planar_restante
+
+    planando = False
+    tempo_planar_restante = TEMPO_PLANAR
 
     vidas -= 1
     ultimo_contato_chao = -1000
@@ -152,6 +162,10 @@ def reiniciar_jogo():
     global direcao_jogador, movimento_x
     global ultimo_contato_chao, pedido_pulo
     global inicio_fala
+    global planando, tempo_planar_restante
+
+    planando = False
+    tempo_planar_restante = TEMPO_PLANAR
     particulas.clear()
     pontos_flutuantes.clear()
 
@@ -608,6 +622,8 @@ while executando:
         # Registrar o último contato com o chão
         if no_chao:
             ultimo_contato_chao = tempo_atual
+            tempo_planar_restante = TEMPO_PLANAR
+            planando = False
 
         # Verificar se existe um pedido de pulo válido
         if (
@@ -651,8 +667,34 @@ while executando:
         # Guardar posição anterior
         posicao_anterior = jogador.copy()
 
-        # Gravidade
-        velocidade_y += GRAVIDADE
+
+        # Verificar se o galo pode planar
+        planando = (
+            not no_chao
+            and velocidade_y > 0
+            and teclas[pygame.K_SPACE]
+            and tempo_planar_restante > 0
+        )
+
+        if planando:
+
+            # Reduzir a velocidade da queda
+            velocidade_y = min(
+                velocidade_y + GRAVIDADE_PLANAR,
+                VELOCIDADE_QUEDA_PLANAR
+            )
+
+            # Consumir o tempo disponivel
+            tempo_planar_restante = max(
+                0,
+                tempo_planar_restante - (1000 / FPS)
+            )
+
+        else:
+
+            # Gravidade normal
+            velocidade_y += GRAVIDADE
+
 
         velocidade_antes_colisao = velocidade_y
 
@@ -877,7 +919,13 @@ while executando:
     # Desenhar jogador animado
     if not invulneravel or tempo_atual // 100 % 2 == 0:
 
-        if not no_chao:
+        if planando and not no_chao and velocidade_y > 0:
+
+            quadro = (tempo_atual // 80) % len(sprites_planando)
+
+            imagem_galo = sprites_planando[quadro]
+
+        elif not no_chao:
 
             imagem_galo = sprite_pulando
 

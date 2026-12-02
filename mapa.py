@@ -72,7 +72,7 @@ def criar_mapa(fase=0):
 
     for posicao in [1500, 2700]:
 
-        for x in range(posicao, posicao + 400, 10):
+        for x in range(posicao, posicao + 600, 10):
 
             area = pygame.Rect(x - 10, 450, 50, 50)
 
