@@ -2,7 +2,11 @@ import random
 import pygame
 
 from npcs import criar_npc, desenhar_dialogo
-from cenarios import desenhar_cenario, desenhar_vidro_secretaria
+from cenarios import (
+    desenhar_cenario,
+    desenhar_vidro_secretaria,
+    desenhar_degrau
+)
 from menu import Menu
 from sons import Sons
 from configuracoes import *
@@ -609,7 +613,12 @@ while executando:
 
     # Desenhar plataformas
     for plataforma in plataformas:
-        desenhar_plataforma(tela, plataforma, camera_x)
+
+        if fase_atual == 1:
+            desenhar_degrau(tela, plataforma, camera_x)
+
+        else:
+            desenhar_plataforma(tela, plataforma, camera_x)
 
     # Desenhar milhos animados
     for milho in milhos:

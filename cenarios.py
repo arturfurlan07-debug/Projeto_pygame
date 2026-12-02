@@ -342,54 +342,212 @@ def desenhar_vidro_secretaria(tela, camera_x):
     )
 
 
+
 # Fase 2 - Escadaria
 def escadaria(tela, camera_x):
 
-    base(tela, (205, 210, 215), ROXO)
+    camera = int(camera_x)
 
-    deslocamento = int(camera_x * 0.4) % 600
+    base(
+        tela,
+        (225, 228, 230),
+        (100, 65, 140)
+    )
 
-    for x in range(-600, LARGURA + 600, 600):
+    metal = (85, 90, 100)
+    vidro = (155, 195, 210)
 
-        x -= deslocamento
+    # Rodapé
+    pygame.draw.rect(
+        tela, (65, 55, 85),
+        (0, 485, LARGURA, 15)
+    )
 
-        # Janelas superiores
+    # Grandes janelas
+    for x in range(50, 4000, 600):
+
+        x -= camera
+
+        # Moldura
         pygame.draw.rect(
-            tela, VIDRO,
-            (x + 30, 90, 500, 110)
+            tela, metal,
+            (x, 100, 450, 190)
         )
 
-        # Estrutura da escadaria
-        for i in range(10):
+        # Vidro
+        pygame.draw.rect(
+            tela, vidro,
+            (x + 6, 106, 438, 178)
+        )
 
-            degrau_x = x + i * 50
-            degrau_y = 460 - i * 30
+        # Reflexos
+        pygame.draw.polygon(
+            tela, (205, 230, 235),
+            [
+                (x + 15, 115),
+                (x + 100, 115),
+                (x + 15, 230)
+            ]
+        )
+
+        # Divisórias
+        for i in range(1, 4):
 
             pygame.draw.rect(
-                tela, (65, 70, 80),
-                (degrau_x, degrau_y, 50, 12)
+                tela, metal,
+                (x + i * 112, 100, 5, 190)
             )
 
-            pygame.draw.rect(
-                tela, AMARELO,
-                (degrau_x, degrau_y, 50, 3)
-            )
+        pygame.draw.rect(
+            tela, metal,
+            (x, 195, 450, 5)
+        )
 
-            # Corrimão
-            pygame.draw.line(
-                tela, CINZA,
-                (degrau_x, degrau_y),
-                (degrau_x, degrau_y - 85),
-                4
-            )
+    # Colunas de sustentação
+    for x in range(550, 4000, 600):
+
+        x -= camera
+
+        pygame.draw.rect(
+            tela, (170, 175, 180),
+            (x, 70, 35, 430)
+        )
+
+        pygame.draw.rect(
+            tela, (145, 150, 155),
+            (x + 27, 70, 8, 430)
+        )
+
+    # Corrimão acompanhando os degraus
+    pontos = [
+        (400, 355),
+        (500, 315),
+        (600, 275),
+        (700, 235),
+        (800, 195),
+        (1000, 195),
+        (1180, 195)
+    ]
+
+    pontos = [
+        (x - camera, y)
+        for x, y in pontos
+    ]
+
+    pygame.draw.lines(
+        tela, metal,
+        False, pontos, 7
+    )
+
+    # Suportes do corrimão
+    suportes = [
+        (400, 460),
+        (500, 420),
+        (600, 380),
+        (700, 340),
+        (800, 300),
+        (900, 300),
+        (1000, 300),
+        (1180, 300)
+    ]
+
+    for x, y in suportes:
+
+        pygame.draw.rect(
+            tela, metal,
+            (x - camera, y - 105, 6, 105)
+        )
+
+    # Placa indicativa
+    placa = pygame.Rect(
+        80 - camera, 85, 220, 55
+    )
+
+    pygame.draw.rect(
+        tela, (65, 65, 75),
+        placa,
+        border_radius=5
+    )
+
+    fonte = pygame.font.Font(None, 28)
+
+    texto = fonte.render(
+        "SEGUNDO ANDAR",
+        True, (245, 245, 245)
+    )
+
+    tela.blit(
+        texto,
+        texto.get_rect(center=placa.center)
+    )
+
+    # Seta de orientação
+    pygame.draw.polygon(
+        tela, (235, 190, 45),
+        [
+            (315 - camera, 100),
+            (345 - camera, 112),
+            (315 - camera, 125)
+        ]
+    )
+
+
+# Desenhar plataformas metálicas da escadaria
+def desenhar_degrau(tela, plataforma, camera_x):
+
+    rect = plataforma.move(
+        -int(camera_x), 0
+    )
+
+    # Estrutura metálica
+    pygame.draw.rect(
+        tela, (85, 90, 100), rect
+    )
+
+    # Sombra inferior
+    pygame.draw.rect(
+        tela, (45, 50, 60),
+        (rect.x, rect.bottom - 5, rect.width, 5)
+    )
+
+    # Superfície do degrau
+    pygame.draw.rect(
+        tela, (155, 160, 170),
+        (rect.x, rect.y, rect.width, 10)
+    )
+
+    # Faixa amarela de segurança
+    pygame.draw.rect(
+        tela, (240, 195, 40),
+        (rect.x, rect.y, rect.width, 4)
+    )
+
+    # Textura antiderrapante
+    for x in range(rect.x + 8, rect.right - 4, 12):
 
         pygame.draw.line(
-            tela, CINZA,
-            (x, 375),
-            (x + 500, 75),
-            7
+            tela, (105, 110, 120),
+            (x, rect.y + 5),
+            (x + 4, rect.y + 8),
+            2
         )
 
+    # Reforço da estrutura
+    if rect.height > 30:
+
+        pygame.draw.line(
+            tela, (60, 65, 75),
+            (rect.x + 5, rect.y + 12),
+            (rect.right - 5, rect.bottom - 5),
+            5
+        )
+
+        pygame.draw.line(
+            tela, (60, 65, 75),
+            (rect.right - 5, rect.y + 12),
+            (rect.x + 5, rect.bottom - 5),
+            5
+        )
 
 # Fase 3 - Arquibancada
 def arquibancada(tela, camera_x):
