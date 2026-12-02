@@ -17,9 +17,9 @@ PERSONAGENS = [
         "retrato": "daniela_retrato.png",
         "falas": [
             "Bom dia, galo! Passeando pela Fatec de novo?",
-            "Olha la, hein! Nada de entrar nas salas de aula.",
-            "Boa aventura! Depois passa aqui para me contar.",
-            "Tome Cuidado com os robos!"
+            "Alguns robôs estão a solta!",
+             "Você pode nos ajudar a resolver essa confusão?",
+           "Tome cuidado e boa sorte, nosso pequeno herói!",
         ]
     },
     {
@@ -71,8 +71,9 @@ PERSONAGENS = [
         "retrato": "orlando_retrato.png",
         "falas": [
             "Bom Dia Exímios Programadores!",
-            "Nada de bagunca na sala de aula galo!",
-            "Pode ir saindo da sala!"
+             "Hoje vamos estudar pilhas e filas em Estruturas de Dados.",
+            "Mas parece que os robos invadiram a sala e atrapalharam a aula!",
+            "Galo, preciso da sua ajuda para acabar com essa bagunca."
         ]
     },
     {
@@ -400,9 +401,9 @@ def desenhar_dialogo(
     tela, npc, indice, tempo_decorrido=99999
 ):
 
-    fonte_nome = pygame.font.Font(None, 34)
-    fonte_fala = pygame.font.Font(None, 29)
-    fonte_dica = pygame.font.Font(None, 22)
+    fonte_nome = pygame.font.SysFont("segoeui", 27, bold=True)
+    fonte_fala = pygame.font.SysFont("segoeui", 22)
+    fonte_dica = pygame.font.SysFont("segoeui", 16)
 
     caixa = pygame.Rect(
         35, ALTURA - 200,

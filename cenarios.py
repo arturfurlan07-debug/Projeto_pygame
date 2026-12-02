@@ -624,45 +624,63 @@ def auditorio(tela, camera_x):
                 2
             )
 
-    # Tela de projeção
+    # TELAO PRINCIPAL DA APRESENTACAO
     pygame.draw.rect(
-        tela, (30, 30, 35),
-        (1800 - camera, 100, 500, 240)
+        tela, (235, 235, 235),
+        (1810 - camera_x, 110, 480, 220),
+        border_radius=8
     )
 
     pygame.draw.rect(
-        tela, (230, 230, 225),
-        (1810 - camera, 110, 480, 220)
+        tela, (40, 40, 50),
+        (1800 - camera_x, 100, 500, 240),
+        width=6,
+        border_radius=8
     )
 
-    fonte = pygame.font.Font(None, 45)
+    fonte_titulo = pygame.font.Font(None, 42)
+    fonte_sub = pygame.font.Font(None, 28)
+    fonte_texto = pygame.font.Font(None, 24)
 
-    texto = fonte.render(
-        "FATEC RIO CLARO",
-        True, (65, 65, 85)
+    titulo = fonte_titulo.render(
+        "GALO DA FATEC", True, (70, 40, 130)
+    )
+    subtitulo = fonte_sub.render(
+        "Fatec Rio Claro", True, (30, 30, 30)
+    )
+    projeto = fonte_sub.render(
+        "Projeto em Pygame", True, (20, 90, 140)
+    )
+    autor = fonte_texto.render(
+        "Apresentacao: Artur Nagasima", True, (40, 40, 40)
     )
 
     tela.blit(
-        texto,
-        texto.get_rect(
-            center=(2050 - camera, 180)
-        )
+        titulo,
+        titulo.get_rect(center=(2050 - camera_x, 145))
     )
-
-    fonte = pygame.font.Font(None, 30)
-
-    texto = fonte.render(
-        "Inteligencia Artificial",
-        True, (95, 95, 115)
-    )
-
     tela.blit(
-        texto,
-        texto.get_rect(
-            center=(2050 - camera, 230)
-        )
+        subtitulo,
+        subtitulo.get_rect(center=(2050 - camera_x, 180))
+    )
+    tela.blit(
+        projeto,
+        projeto.get_rect(center=(2050 - camera_x, 212))
+    )
+    tela.blit(
+        autor,
+        autor.get_rect(center=(2050 - camera_x, 240))
     )
 
+
+    # Legenda pequena no palco
+    legenda = fonte_texto.render(
+        "Apresentacao do projeto", True, (245, 245, 245)
+    )
+    tela.blit(
+        legenda,
+        legenda.get_rect(center=(2050 - camera_x, 360))
+    )
     # Cortinas do palco
     for inicio in [1680, 2300]:
 
@@ -706,7 +724,8 @@ def desenhar_palco(tela, plataforma, camera_x):
     )
 
 
-# Fase 5 - Salas de aula
+
+# Fase 5 - Sala do Orlando
 def sala_aula(tela, camera_x):
 
     camera = int(camera_x)
@@ -714,164 +733,81 @@ def sala_aula(tela, camera_x):
     base(tela, (235, 232, 220), (175, 190, 180))
 
     metal = (85, 90, 95)
-    madeira = (175, 135, 90)
+    madeira = (160, 120, 85)
+    azul = (35, 75, 160)
+    preto = (40, 45, 50)
+    verde = (35, 115, 75)
 
-    # Salas distribuídas pelo cenário
-    for x in range(50, 4000, 1000):
+    fonte_titulo = pygame.font.Font(None, 32)
+    fonte_subtitulo = pygame.font.Font(None, 25)
+    fonte_codigo = pygame.font.SysFont("consolas", 19)
 
-        x -= camera
+    # Rodape da sala
+    pygame.draw.rect(
+        tela, metal,
+        (0, 490, LARGURA, 10)
+    )
 
-        # Quadro branco
-        pygame.draw.rect(
-            tela, metal,
-            (x + 300, 100, 520, 190)
-        )
-
-        pygame.draw.rect(
-            tela, (245, 245, 235),
-            (x + 307, 107, 506, 176)
-        )
-
-        fonte = pygame.font.Font(None, 30)
-
-        textos = [
-            "Algoritmos e Programacao",
-            "def eximio_programador():",
-            '    print("Bom dia, alunos!")'
-        ]
-
-        for i, frase in enumerate(textos):
-
-            texto = fonte.render(
-                frase, True, (40, 80, 65)
-            )
-
-            tela.blit(
-                texto,
-                (x + 325, 125 + i * 40)
-            )
-
-        # Suporte para canetas
-        pygame.draw.rect(
-            tela, (120, 125, 130),
-            (x + 305, 285, 510, 8)
-        )
-
-        pygame.draw.rect(
-            tela, (40, 45, 55),
-            (x + 330, 280, 40, 5)
-        )
-
-        # Projetor
-        pygame.draw.rect(
-            tela, metal,
-            (x + 550, 70, 5, 25)
-        )
-
-        pygame.draw.rect(
-            tela, (210, 215, 220),
-            (x + 515, 90, 75, 28),
-            border_radius=4
-        )
-
-        pygame.draw.circle(
-            tela, (70, 120, 160),
-            (x + 577, 104), 8
-        )
-
-
-
-
-        # Relógio da sala
-        pygame.draw.circle(
-            tela, metal,
-            (x + 870, 125), 28
-        )
-
-        pygame.draw.circle(
-            tela, (245, 245, 240),
-            (x + 870, 125), 23
-        )
-
-        pygame.draw.line(
-            tela, metal,
-            (x + 870, 125),
-            (x + 870, 108), 3
-        )
-
-        pygame.draw.line(
-            tela, metal,
-            (x + 870, 125),
-            (x + 884, 130), 3
-        )
-
-
-    # Portas posicionadas em locais livres
-    for numero, posicao in enumerate(
-        [65, 1240, 2440, 3660], start=1
-    ):
+    # Porta de entrada e saida
+    for posicao, legenda in [
+        (65, "SALA DO ORLANDO"),
+        (3800, "SAIDA")
+    ]:
 
         x = posicao - camera
 
-        # Moldura externa
         pygame.draw.rect(
-            tela, (85, 85, 95),
+            tela, metal,
             (x, 180, 125, 320)
         )
 
-        # Madeira da porta
         pygame.draw.rect(
-            tela, (160, 120, 85),
+            tela, madeira,
             (x + 6, 186, 113, 308)
         )
 
-        # Detalhes da madeira
         pygame.draw.rect(
             tela, (185, 145, 105),
             (x + 13, 193, 99, 294), 3
         )
 
-        # Janela
+        # Janela da porta
         pygame.draw.rect(
-            tela, (65, 75, 85),
-            (x + 23, 205, 79, 115)
+            tela, metal,
+            (x + 25, 210, 75, 110)
         )
 
         pygame.draw.rect(
-            tela, (145, 195, 210),
-            (x + 28, 210, 69, 105)
+            tela, (150, 195, 210),
+            (x + 30, 215, 65, 100)
         )
 
-        # Reflexo do vidro
         pygame.draw.polygon(
-            tela, (205, 230, 235),
+            tela, (210, 230, 235),
             [
-                (x + 32, 214),
-                (x + 57, 214),
-                (x + 32, 290)
+                (x + 34, 220),
+                (x + 58, 220),
+                (x + 34, 290)
             ]
         )
 
         # Macaneta
         pygame.draw.rect(
             tela, (215, 215, 220),
-            (x + 94, 355, 16, 8),
+            (x + 92, 355, 18, 8),
             border_radius=3
         )
 
-        # Placa de identificacao
-        placa = pygame.Rect(x, 138, 125, 32)
+        # Placa da porta
+        placa = pygame.Rect(x - 25, 135, 175, 32)
 
         pygame.draw.rect(
             tela, (85, 55, 130),
             placa, border_radius=4
         )
 
-        fonte = pygame.font.Font(None, 23)
-
-        texto = fonte.render(
-            f"SALA {numero:02d}",
-            True, (245, 245, 245)
+        texto = pygame.font.Font(None, 20).render(
+            legenda, True, (255, 255, 255)
         )
 
         tela.blit(
@@ -879,7 +815,199 @@ def sala_aula(tela, camera_x):
             texto.get_rect(center=placa.center)
         )
 
+    # Lousa principal
+    x = 370 - camera
 
+    pygame.draw.rect(
+        tela, metal,
+        (x, 105, 720, 240),
+        border_radius=4
+    )
+
+    pygame.draw.rect(
+        tela, (248, 248, 240),
+        (x + 7, 112, 706, 226)
+    )
+
+    titulo = fonte_titulo.render(
+        "ESTRUTURAS DE DADOS",
+        True, azul
+    )
+
+    tela.blit(
+        titulo,
+        titulo.get_rect(center=(x + 360, 135))
+    )
+
+    pygame.draw.line(
+        tela, (160, 165, 170),
+        (x + 20, 155),
+        (x + 700, 155), 2
+    )
+
+    # Conteudo da lousa
+    conteudos = [
+        (
+            25,
+            "PILHA - LIFO",
+            [
+                "pilha = []",
+                "pilha.append(10)",
+                "pilha.append(20)",
+                "pilha.pop()"
+            ],
+            "Ultimo a entrar, primeiro a sair."
+        ),
+        (
+            390,
+            "FILA - FIFO",
+            [
+                "fila = deque()",
+                "fila.append(10)",
+                "fila.append(20)",
+                "fila.popleft()"
+            ],
+            "Primeiro a entrar, primeiro a sair."
+        )
+    ]
+
+    for deslocamento, titulo, linhas, legenda in conteudos:
+
+        texto = fonte_subtitulo.render(
+            titulo, True, azul
+        )
+
+        tela.blit(
+            texto,
+            (x + deslocamento, 170)
+        )
+
+        for i, linha in enumerate(linhas):
+
+            texto = fonte_codigo.render(
+                linha, True, preto
+            )
+
+            tela.blit(
+                texto,
+                (x + deslocamento, 200 + i * 25)
+            )
+
+        texto = pygame.font.Font(None, 20).render(
+            legenda, True, verde
+        )
+
+        tela.blit(
+            texto,
+            (x + deslocamento, 310)
+        )
+
+    # Divisoria da lousa
+    pygame.draw.line(
+        tela, (190, 195, 200),
+        (x + 365, 165),
+        (x + 365, 330)
+    )
+
+    # Suporte para canetas
+    pygame.draw.rect(
+        tela, metal,
+        (x + 10, 345, 700, 8)
+    )
+
+    for i, cor in enumerate([
+        azul, preto, (175, 45, 45)
+    ]):
+
+        pygame.draw.rect(
+            tela, cor,
+            (x + 30 + i * 55, 340, 40, 5),
+            border_radius=2
+        )
+
+    # Projetor
+    pygame.draw.rect(
+        tela, metal,
+        (725 - camera, 70, 5, 20)
+    )
+
+    pygame.draw.rect(
+        tela, (210, 215, 220),
+        (690 - camera, 90, 75, 25),
+        border_radius=4
+    )
+
+    pygame.draw.circle(
+        tela, (70, 120, 160),
+        (752 - camera, 102), 7
+    )
+
+    # Relogio
+    pygame.draw.circle(
+        tela, metal,
+        (290 - camera, 125), 30
+    )
+
+    pygame.draw.circle(
+        tela, (248, 248, 240),
+        (290 - camera, 125), 25
+    )
+
+    pygame.draw.line(
+        tela, preto,
+        (290 - camera, 125),
+        (290 - camera, 108), 3
+    )
+
+    pygame.draw.line(
+        tela, preto,
+        (290 - camera, 125),
+        (305 - camera, 130), 3
+    )
+
+    # Janelas ao longo da sala
+    for posicao in [1300, 1900, 2500, 3100]:
+
+        x = posicao - camera
+
+        pygame.draw.rect(
+            tela, metal,
+            (x, 125, 450, 210)
+        )
+
+        pygame.draw.rect(
+            tela, (150, 195, 210),
+            (x + 6, 131, 438, 198)
+        )
+
+        # Divisorias das janelas
+        for i in range(1, 3):
+
+            pygame.draw.rect(
+                tela, metal,
+                (x + i * 150, 125, 5, 210)
+            )
+
+        pygame.draw.rect(
+            tela, metal,
+            (x, 230, 450, 5)
+        )
+
+        # Reflexo do vidro
+        pygame.draw.polygon(
+            tela, (205, 230, 235),
+            [
+                (x + 15, 140),
+                (x + 95, 140),
+                (x + 15, 260)
+            ]
+        )
+
+        # Peitoril
+        pygame.draw.rect(
+            tela, (120, 125, 130),
+            (x - 5, 335, 460, 10)
+        )
 
 # Fase 6 - Laboratório de IA
 def laboratorio(tela, camera_x):

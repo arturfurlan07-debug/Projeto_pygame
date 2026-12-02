@@ -110,12 +110,9 @@ FASES = [
         ]
     },
     {
-        "nome": "Salas de aula",
+        "nome": "Sala de aula 01",
         "descricao": "Explore as salas do segundo andar.",
-        "buracos": [
-            (1100, 1230),
-            (2300, 2430)
-        ],
+        "buracos": [],
         "plataformas": [
             (400, 420, 140, 80),
             (680, 400, 140, 100),

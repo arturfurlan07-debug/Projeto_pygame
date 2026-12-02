@@ -30,7 +30,7 @@ tela = pygame.display.set_mode(
 )
 
 pygame.display.set_icon(criar_galo())
-pygame.display.set_caption("Galo da Fatec - V2.1")
+pygame.display.set_caption("Galo da Fatec - V2.2")
 
 relogio = pygame.time.Clock()
 
