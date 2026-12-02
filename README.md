@@ -103,7 +103,7 @@ Caso prefira utilizar diretamente o Python:
 | Enter / E | Avançar diálogos |
 | P / ESC | Pausar ou continuar |
 | R | Reiniciar na pausa ou resultado |
-| M | Retornar ao menu na pausa ou resultado |
+| M | Menu principal na pausa ou seleção de fases no resultado |
 | Enter | Confirmar opções ou avançar de fase |
 | F2 | Mutar ou desmutar a música |
 | F3 | Exibir áreas de colisão |
