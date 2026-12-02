@@ -28,6 +28,7 @@ PERSONAGENS = [
         "pele": (215, 170, 130),
         "cabelo": (65, 40, 25),
         "oculos": False,
+        "acessorio": "mochila",
         "falas": [
             "E ai, galo! Indo para o segundo andar?",
             "Cuidado com os degraus!",
@@ -39,6 +40,7 @@ PERSONAGENS = [
         "roupa": (75, 145, 100),
         "pele": (155, 105, 75),
         "cabelo": (45, 30, 25),
+        "acessorio": "livro",
         "oculos": False,
         "falas": [
             "E ai, galo! Tambem veio descansar entre as aulas?",
@@ -52,6 +54,7 @@ PERSONAGENS = [
         "pele": (220, 175, 135),
         "cabelo": (75, 65, 60),
         "oculos": False,
+        "acessorio": "cracha",
         "falas": [
             "Silencio! Estamos no auditorio!",
             "Hoje teremos uma apresentacao sobre Pygame.",
@@ -73,10 +76,11 @@ PERSONAGENS = [
         ]
     },
     {
-        "nome": "Professor de IA",
+        "nome": "Professor",
         "roupa": (220, 225, 230),
         "pele": (185, 140, 100),
         "cabelo": (85, 80, 75),
+        "acessorio": "jaleco",
         "oculos": True,
         "falas": [
             "Finalmente voce chegou, galo!",
@@ -171,7 +175,82 @@ def criar_retrato(dados):
 
 
 # Sprite pequeno para o cenário
-def criar_sprite_npc(dados):
+
+    acessorio = dados.get("acessorio")
+
+    # Mochila do aluno
+    if acessorio == "mochila":
+
+        pygame.draw.rect(
+            imagem, (45, 45, 60),
+            (2, 15, 5, 11)
+        )
+
+        pygame.draw.line(
+            imagem, (45, 45, 60),
+            (7, 15), (7, 24), 2
+        )
+
+        pygame.draw.line(
+            imagem, (45, 45, 60),
+            (17, 15), (17, 24), 2
+        )
+
+    # Livro do estudante
+    elif acessorio == "livro":
+
+        pygame.draw.rect(
+            imagem, (95, 45, 40),
+            (14, 19, 8, 9)
+        )
+
+        pygame.draw.rect(
+            imagem, (230, 220, 190),
+            (15, 20, 6, 2)
+        )
+
+    # Crachá do funcionário
+    elif acessorio == "cracha":
+
+        pygame.draw.lines(
+            imagem, (35, 35, 45),
+            False,
+            [(9, 15), (12, 20), (15, 15)],
+            1
+        )
+
+        pygame.draw.rect(
+            imagem, (240, 240, 235),
+            (10, 20, 4, 5)
+        )
+
+    # Jaleco do professor de IA
+    elif acessorio == "jaleco":
+
+        pygame.draw.rect(
+            imagem, (230, 230, 225),
+            (5, 15, 5, 10)
+        )
+
+        pygame.draw.rect(
+            imagem, (230, 230, 225),
+            (14, 15, 5, 10)
+        )
+
+        pygame.draw.rect(
+            imagem, (55, 65, 80),
+            (10, 15, 4, 10)
+        )
+
+        pygame.draw.rect(
+            imagem, (175, 180, 190),
+            (15, 19, 3, 3)
+        )
+
+    return pygame.transform.scale(
+        imagem, (96, 128)
+    )
+
 
     imagem = pygame.Surface((24, 32), pygame.SRCALPHA)
 
@@ -316,7 +395,9 @@ def quebrar_texto(texto, fonte, largura):
 
 
 # Caixa de diálogo
-def desenhar_dialogo(tela, npc, indice):
+def desenhar_dialogo(
+    tela, npc, indice, tempo_decorrido=99999
+):
 
     fonte_nome = pygame.font.Font(None, 34)
     fonte_fala = pygame.font.Font(None, 29)
@@ -369,8 +450,15 @@ def desenhar_dialogo(tela, npc, indice):
     tela.blit(nome, (215, caixa.y + 18))
 
     # Texto da conversa
+    fala = npc.falas[indice]
+
+    # Uma letra a cada 25 milissegundos
+    quantidade = int(tempo_decorrido / 25)
+
+    texto_visivel = fala[:quantidade]
+
     linhas = quebrar_texto(
-        npc.falas[indice],
+        texto_visivel,
         fonte_fala,
         caixa.right - 235
     )

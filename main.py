@@ -19,13 +19,14 @@ from visual import (
     desenhar_fundo,
     desenhar_chao,
     desenhar_plataforma,
-    desenhar_milho
+    desenhar_milho,
+    desenhar_hud
 )
 pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V1.2")
+pygame.display.set_caption("Galo da Fatec - V1.4")
 
 relogio = pygame.time.Clock()
 
@@ -54,6 +55,7 @@ npc = criar_npc(fase_atual)
 dialogo_aberto = False
 indice_dialogo = 0
 inicio_dialogo = 0
+inicio_fala = 0
 # Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
 
@@ -74,6 +76,7 @@ direcao_jogador = 1
 movimento_x = 0
 
 particulas = []
+pontos_flutuantes = []
 
 velocidade_y = 0
 no_chao = True
@@ -129,6 +132,7 @@ def reiniciar_jogo():
     global posicao_checkpoint, checkpoint_ativo
     global direcao_jogador, movimento_x
     particulas.clear()
+    pontos_flutuantes.clear()
 
     direcao_jogador = 1
     movimento_x = 0
@@ -218,6 +222,61 @@ def atualizar_particulas():
                 3
             )
 
+# Criar texto de pontuação flutuante
+def criar_pontos_flutuantes(x, y, valor, cor):
+
+    pontos_flutuantes.append({
+        "x": x,
+        "y": float(y),
+        "valor": valor,
+        "cor": cor,
+        "tempo": 60
+    })
+
+
+# Atualizar e desenhar pontos flutuantes
+def desenhar_pontos_flutuantes():
+
+    for ponto in pontos_flutuantes[:]:
+
+        if not dialogo_aberto:
+
+            ponto["y"] -= 0.8
+            ponto["tempo"] -= 1
+
+        if ponto["tempo"] <= 0:
+
+            pontos_flutuantes.remove(ponto)
+            continue
+
+        texto = fonte.render(
+            f"+{ponto['valor']}",
+            True,
+            ponto["cor"]
+        )
+
+        sombra = fonte.render(
+            f"+{ponto['valor']}",
+            True,
+            (20, 20, 25)
+        )
+
+        rect = texto.get_rect(
+            center=(
+                int(ponto["x"] - camera_x),
+                int(ponto["y"])
+            )
+        )
+
+        # Desaparecer gradualmente
+        alpha = min(255, ponto["tempo"] * 8)
+
+        texto.set_alpha(alpha)
+        sombra.set_alpha(alpha)
+
+        tela.blit(sombra, rect.move(2, 2))
+        tela.blit(texto, rect)
+
 # Loop principal
 while executando:
 
@@ -246,6 +305,7 @@ while executando:
                 ):
 
                     indice_dialogo += 1
+                    inicio_fala = tempo_atual
 
                     if indice_dialogo >= len(npc.falas):
 
@@ -268,6 +328,7 @@ while executando:
                 dialogo_aberto = True
                 indice_dialogo = 0
                 inicio_dialogo = tempo_atual
+                inicio_fala = tempo_atual
 
                 movimento_x = 0
 
@@ -543,6 +604,14 @@ while executando:
 
                         inimigos.remove(inimigo)
                         pontuacao += 100
+
+                        criar_pontos_flutuantes(
+                            inimigo.rect.centerx,
+                            inimigo.rect.top - 15,
+                            100,
+                            (80, 230, 120)
+                        )
+
                         sons.tocar("inimigo")
 
                     # Receber dano
@@ -568,6 +637,14 @@ while executando:
 
                         milhos_coletados += 1
                         pontuacao += 10
+
+                        criar_pontos_flutuantes(
+                            milho.centerx,
+                            milho.top - 15,
+                            10,
+                            (255, 220, 50)
+                        )
+
                         sons.tocar("milho")
                 # Ativar checkpoints
                 for indice, checkpoint in enumerate(checkpoints):
@@ -715,45 +792,20 @@ while executando:
                 jogador.bottom - 64
             )
         )
-     # Efeitos visuais
+    # Efeitos visuais
     if not dialogo_aberto:
         atualizar_particulas()
-    # Interface
-    texto_vidas = fonte.render(
-        f"Vidas: {vidas}", True, PRETO
-    )
 
-    texto_pontos = fonte.render(
-        f"Pontos: {pontuacao}", True, PRETO
-    )
-
-    texto_milhos = fonte.render(
-        f"Milhos: {milhos_coletados}/{total_milhos}",
-        True,
-        PRETO
-    )
-
-    texto_checkpoint = fonte.render(
-        f"Checkpoint: {checkpoint_ativo + 1}/{len(checkpoints)}",
-        True,
-        PRETO
-    )
-
-    tela.blit(texto_vidas, (20, 20))
-    tela.blit(texto_pontos, (200, 20))
-    tela.blit(texto_milhos, (430, 20))
-    tela.blit(texto_checkpoint, (680, 20))
-    texto_fase = fonte.render(
-        f"Fase {fase_atual + 1} - {FASES[fase_atual]['nome']}",
-        True,
-        PRETO
-    )
-
-    tela.blit(
-        texto_fase,
-        texto_fase.get_rect(
-            center=(LARGURA // 2, 105)
-        )
+    desenhar_pontos_flutuantes()
+    # Interface do jogador
+    desenhar_hud(
+        tela,
+        vidas,
+        pontuacao,
+        milhos_coletados,
+        total_milhos,
+        FASES[fase_atual]["nome"],
+        checkpoint_ativo
     )
 
     # Tela de vitória ou derrota
@@ -833,7 +885,8 @@ while executando:
         desenhar_dialogo(
             tela,
             npc,
-            indice_dialogo
+            indice_dialogo,
+            tempo_atual - inicio_fala
         )
 
     # Atualizar tela

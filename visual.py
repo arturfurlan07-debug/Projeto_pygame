@@ -6,205 +6,374 @@ from configuracoes import LARGURA, ALTURA
 
 
 # Criar sprite do galo em pixel art
+
 def criar_galo(quadro=0, estado="parado"):
 
-    sprite = pygame.Surface((32, 32), pygame.SRCALPHA)
+    imagem = pygame.Surface(
+        (48, 48), pygame.SRCALPHA
+    )
 
-        # Movimento da cauda
-    oscilacao = 0
+    # Paleta do galo
+    contorno = (19, 22, 27)
+    preto = (32, 37, 43)
+    penas = (48, 58, 62)
+    verde = (42, 78, 67)
 
-    if estado == "parado":
-        oscilacao = quadro % 3 - 1
+    dourado = (220, 145, 40)
+    laranja = (175, 85, 25)
+    luz = (245, 185, 65)
 
-    pygame.draw.polygon(sprite, (20, 25, 30), [
-        (12, 19),
-        (2, 6 + oscilacao),
-        (2, 17),
-        (6, 23),
-        (13, 25)
+    vermelho = (205, 35, 40)
+    vermelho_escuro = (145, 25, 35)
+
+    amarelo = (235, 180, 45)
+
+    # Movimento durante a animação
+    movimento = 0
+
+    if estado == "andando":
+        movimento = [0, -1, 0, 1][quadro % 4]
+
+    elif estado == "parado":
+        movimento = [0, 0, -1][quadro % 3]
+
+    # Cauda
+    pygame.draw.polygon(imagem, contorno, [
+        (17, 32),
+        (7, 24),
+        (3, 8),
+        (10, 12),
+        (14, 21),
+        (13, 7),
+        (20, 15),
+        (22, 28)
     ])
 
-    pygame.draw.polygon(sprite, (40, 65, 65), [
-        (10, 20),
-        (5, 4 + oscilacao),
-        (9, 7),
-        (15, 21)
+    pygame.draw.polygon(imagem, verde, [
+        (16, 29),
+        (7, 19),
+        (5, 10),
+        (10, 15),
+        (17, 24)
     ])
+
+    pygame.draw.polygon(imagem, penas, [
+        (18, 27),
+        (15, 11),
+        (19, 16),
+        (22, 28)
+    ])
+
     # Corpo
     pygame.draw.ellipse(
-        sprite, (28, 30, 35), (8, 13, 20, 14)
+        imagem, contorno,
+        (10, 22 + movimento, 28, 19)
+    )
+
+    pygame.draw.ellipse(
+        imagem, preto,
+        (12, 23 + movimento, 24, 16)
     )
 
     # Asa
     pygame.draw.ellipse(
-        sprite, (65, 65, 65), (10, 16, 12, 8)
+        imagem, penas,
+        (15, 25 + movimento, 17, 12)
     )
 
+    for i in range(3):
+
+        pygame.draw.line(
+            imagem, verde,
+            (18 + i * 3, 29 + movimento),
+            (23 + i * 2, 34 + movimento),
+            2
+        )
+
     # Pescoço
-    pygame.draw.polygon(sprite, (200, 110, 25), [
-        (18, 8), (27, 8), (27, 19),
-        (18, 22), (15, 17)
+    pygame.draw.polygon(imagem, contorno, [
+        (25, 13 + movimento),
+        (37, 12 + movimento),
+        (38, 27 + movimento),
+        (29, 35 + movimento),
+        (23, 26 + movimento)
     ])
 
-    pygame.draw.polygon(sprite, (245, 175, 45), [
-        (19, 9), (24, 9), (22, 17),
-        (18, 19)
+    pygame.draw.polygon(imagem, dourado, [
+        (27, 13 + movimento),
+        (35, 13 + movimento),
+        (36, 26 + movimento),
+        (29, 32 + movimento),
+        (25, 25 + movimento)
     ])
+
+    # Textura das penas do pescoço
+    for i in range(4):
+
+        pygame.draw.line(
+            imagem, laranja,
+            (27 + i * 2, 17 + movimento),
+            (27 + i, 27 + movimento),
+            2
+        )
+
+    pygame.draw.line(
+        imagem, luz,
+        (35, 16 + movimento),
+        (33, 25 + movimento),
+        2
+    )
 
     # Cabeça
-    pygame.draw.rect(
-        sprite, (205, 125, 35), (20, 5, 9, 8)
+    pygame.draw.ellipse(
+        imagem, contorno,
+        (26, 7 + movimento, 15, 15)
+    )
+
+    pygame.draw.ellipse(
+        imagem, dourado,
+        (28, 8 + movimento, 12, 12)
     )
 
     # Crista
-    pygame.draw.rect(sprite, (210, 30, 35), (20, 2, 9, 4))
-    pygame.draw.rect(sprite, (230, 40, 40), (21, 0, 2, 5))
-    pygame.draw.rect(sprite, (230, 40, 40), (25, 0, 2, 5))
-
-    # Bico
-    pygame.draw.polygon(sprite, (240, 190, 45), [
-        (29, 7), (32, 10), (29, 12)
+    pygame.draw.polygon(imagem, vermelho, [
+        (27, 9 + movimento),
+        (27, 4 + movimento),
+        (30, 6 + movimento),
+        (32, 1 + movimento),
+        (35, 5 + movimento),
+        (37, 2 + movimento),
+        (40, 6 + movimento),
+        (39, 10 + movimento)
     ])
 
-    # Barbela
-    pygame.draw.rect(sprite, (200, 30, 30), (27, 12, 3, 5))
+    # Barbelas
+    pygame.draw.ellipse(
+        imagem, vermelho_escuro,
+        (35, 17 + movimento, 6, 9)
+    )
+
+    # Bico
+    pygame.draw.polygon(imagem, amarelo, [
+        (39, 12 + movimento),
+        (46, 15 + movimento),
+        (39, 18 + movimento)
+    ])
 
     # Olho
-    pygame.draw.rect(sprite, (255, 255, 255), (25, 6, 3, 3))
-    pygame.draw.rect(sprite, (0, 0, 0), (26, 7, 2, 2))
+    pygame.draw.rect(
+        imagem, (250, 240, 210),
+        (34, 10 + movimento, 5, 5)
+    )
 
-       # Animação das patas
-    cor_patas = (210, 155, 45)
+    pygame.draw.rect(
+        imagem, contorno,
+        (36, 11 + movimento, 3, 4)
+    )
+
+    pygame.draw.rect(
+        imagem, (255, 255, 255),
+        (36, 11 + movimento, 1, 1)
+    )
+
+    # Animação das pernas
+    perna_esquerda = 0
+    perna_direita = 0
 
     if estado == "andando":
 
-        deslocamentos = [-3, 0, 3, 0]
-        passo = deslocamentos[quadro % 4]
+        passos = [-3, 0, 3, 0]
 
-        pygame.draw.line(
-            sprite, cor_patas,
-            (14, 25), (14 + passo, 30), 2
+        perna_esquerda = passos[quadro % 4]
+        perna_direita = -perna_esquerda
+
+    if estado == "pulando":
+
+        pygame.draw.lines(
+            imagem, amarelo, False,
+            [(20, 38), (23, 41), (28, 41)],
+            3
         )
 
-        pygame.draw.line(
-            sprite, cor_patas,
-            (23, 25), (23 - passo, 30), 2
-        )
-
-        pygame.draw.rect(
-            sprite, cor_patas,
-            (13 + passo, 30, 5, 2)
-        )
-
-        pygame.draw.rect(
-            sprite, cor_patas,
-            (22 - passo, 30, 5, 2)
-        )
-
-    elif estado == "pulando":
-
-        pygame.draw.line(
-            sprite, cor_patas,
-            (14, 25), (17, 28), 2
-        )
-
-        pygame.draw.line(
-            sprite, cor_patas,
-            (23, 25), (26, 28), 2
+        pygame.draw.lines(
+            imagem, amarelo, False,
+            [(29, 38), (32, 42), (36, 42)],
+            3
         )
 
     else:
 
-        pygame.draw.rect(
-            sprite, cor_patas, (13, 25, 2, 6)
-        )
+        for x, passo in [
+            (20, perna_esquerda),
+            (29, perna_direita)
+        ]:
 
-        pygame.draw.rect(
-            sprite, cor_patas, (22, 25, 2, 6)
-        )
+            pygame.draw.line(
+                imagem, amarelo,
+                (x, 37 + movimento),
+                (x + passo, 44),
+                3
+            )
 
-        pygame.draw.rect(
-            sprite, cor_patas, (13, 30, 5, 2)
-        )
+            pygame.draw.line(
+                imagem, amarelo,
+                (x + passo, 44),
+                (x + passo + 5, 44),
+                2
+            )
 
-        pygame.draw.rect(
-            sprite, cor_patas, (22, 30, 5, 2)
-        )
-    return pygame.transform.scale(sprite, (64, 64))
+    return pygame.transform.scale(
+        imagem, (64, 64)
+    )
 
-
-# Criar sprite do robô
+#Criar sprite do robo em pixel art
 def criar_robo(quadro=0):
 
-    sprite = pygame.Surface((24, 24), pygame.SRCALPHA)
+    imagem = pygame.Surface(
+        (32, 32), pygame.SRCALPHA
+    )
 
-    # Cabeça metálica
-    pygame.draw.rect(sprite, (45, 50, 65), (3, 3, 18, 16))
-    pygame.draw.rect(sprite, (130, 145, 155), (5, 5, 14, 12))
-
-    # Visor
-    pygame.draw.rect(sprite, (20, 25, 35), (6, 7, 12, 6))
-
-    # Olhos piscando
-    cor_olhos = (255, 40, 40)
-
-    if quadro == 2:
-        cor_olhos = (150, 20, 20)
-
-    pygame.draw.rect(sprite, cor_olhos, (7, 8, 3, 3))
-    pygame.draw.rect(sprite, cor_olhos, (14, 8, 3, 3))
+    escuro = (35, 40, 50)
+    metal = (120, 135, 150)
+    luz = (190, 205, 215)
 
     # Antena
-    pygame.draw.rect(sprite, (70, 75, 85), (11, 0, 2, 4))
-    pygame.draw.rect(sprite, (255, 60, 60), (10, 0, 4, 2))
-
-    # Rodas animadas
-    pygame.draw.rect(sprite, (25, 25, 30), (4, 19, 6, 5))
-    pygame.draw.rect(sprite, (25, 25, 30), (14, 19, 6, 5))
-
-    deslocamento = quadro % 3
-
     pygame.draw.rect(
-        sprite, (130, 130, 140),
-        (5 + deslocamento, 20, 2, 3)
+        imagem, metal,
+        (15, 2, 2, 5)
     )
 
     pygame.draw.rect(
-        sprite, (130, 130, 140),
-        (15 + deslocamento, 20, 2, 3)
+        imagem, (240, 65, 65),
+        (13, 0, 6, 3)
     )
 
-    return pygame.transform.scale(sprite, (40, 40))
+    # Cabeça
+    pygame.draw.rect(
+        imagem, escuro,
+        (3, 6, 26, 15),
+        border_radius=3
+    )
+
+    pygame.draw.rect(
+        imagem, metal,
+        (5, 7, 22, 12)
+    )
+
+    pygame.draw.rect(
+        imagem, luz,
+        (5, 7, 22, 2)
+    )
+
+    # Visor
+    pygame.draw.rect(
+        imagem, (20, 25, 35),
+        (7, 10, 18, 7)
+    )
+
+    # Olhos luminosos
+    cor = (
+        (255, 65, 65)
+        if quadro % 2 == 0
+        else (210, 30, 40)
+    )
+
+    for x in [9, 19]:
+
+        pygame.draw.rect(
+            imagem, cor,
+            (x, 11, 4, 5)
+        )
+
+    # Corpo
+    pygame.draw.rect(
+        imagem, escuro,
+        (8, 21, 16, 6)
+    )
+
+    pygame.draw.rect(
+        imagem, metal,
+        (10, 21, 12, 4)
+    )
+
+    # Indicador de energia
+    pygame.draw.rect(
+        imagem, (60, 205, 170),
+        (14, 22, 4, 2)
+    )
+
+    # Pernas animadas
+    passo = quadro % 2
+
+    pygame.draw.rect(
+        imagem, escuro,
+        (7 + passo, 27, 7, 5)
+    )
+
+    pygame.draw.rect(
+        imagem, escuro,
+        (19 - passo, 27, 7, 5)
+    )
+
+    return pygame.transform.scale(
+        imagem, (40, 40)
+    )
 
 
-# Criar sprite do milho
 def criar_milho():
 
-    sprite = pygame.Surface((16, 20), pygame.SRCALPHA)
+    imagem = pygame.Surface(
+        (24, 30), pygame.SRCALPHA
+    )
 
-    pygame.draw.ellipse(sprite, (180, 110, 15), (4, 0, 9, 18))
-    pygame.draw.ellipse(sprite, (255, 210, 40), (5, 1, 7, 15))
+    # Contorno da espiga
+    pygame.draw.ellipse(
+        imagem, (145, 90, 20),
+        (5, 1, 14, 26)
+    )
+
+    # Base amarela
+    pygame.draw.ellipse(
+        imagem, (235, 180, 35),
+        (6, 2, 12, 24)
+    )
 
     # Grãos
-    for y in range(3, 15, 3):
+    for linha in range(5):
 
-        for x in range(6, 12, 3):
+        for coluna in range(3):
+
+            x = 7 + coluna * 4
+            y = 4 + linha * 4
 
             pygame.draw.rect(
-                sprite, (255, 235, 100),
-                (x, y, 2, 2)
+                imagem, (255, 220, 80),
+                (x, y, 3, 3)
+            )
+
+            pygame.draw.rect(
+                imagem, (255, 240, 145),
+                (x, y, 2, 1)
             )
 
     # Folhas
-    pygame.draw.polygon(sprite, (40, 140, 60), [
-        (1, 7), (5, 18), (9, 19), (7, 11)
+    pygame.draw.polygon(imagem, (40, 100, 50), [
+        (3, 15),
+        (12, 23),
+        (12, 29),
+        (5, 25)
     ])
 
-    pygame.draw.polygon(sprite, (65, 180, 70), [
-        (15, 7), (12, 18), (8, 19), (10, 11)
+    pygame.draw.polygon(imagem, (65, 145, 70), [
+        (21, 13),
+        (12, 23),
+        (12, 29),
+        (19, 24)
     ])
 
-    return pygame.transform.scale(sprite, (20, 25))
+    return pygame.transform.scale(
+        imagem, (20, 25)
+    )
 
  # Desenhar fundo inspirado nos corredores da Fatec
 def desenhar_fundo(tela, camera_x):
@@ -351,3 +520,124 @@ def desenhar_milho(tela, sprite, milho, camera_x, tempo):
             milho.y + round(oscilacao)
         )
     )
+
+# Criar coração em pixel art
+def criar_coracao(cheio=True):
+
+    imagem = pygame.Surface(
+        (16, 16), pygame.SRCALPHA
+    )
+
+    cor = (
+        (225, 55, 65)
+        if cheio
+        else (85, 85, 95)
+    )
+
+    pygame.draw.polygon(imagem, (30, 30, 40), [
+        (1, 3), (3, 1), (6, 1),
+        (8, 3), (10, 1), (13, 1),
+        (15, 3), (15, 8),
+        (8, 15), (1, 8)
+    ])
+
+    pygame.draw.polygon(imagem, cor, [
+        (2, 4), (4, 2), (6, 2),
+        (8, 4), (10, 2), (12, 2),
+        (14, 4), (14, 8),
+        (8, 13), (2, 8)
+    ])
+
+    if cheio:
+
+        pygame.draw.rect(
+            imagem, (255, 155, 155),
+            (3, 4, 2, 3)
+        )
+
+    return pygame.transform.scale(
+        imagem, (32, 32)
+    )
+
+
+# Interface do jogador
+def desenhar_hud(
+    tela, vidas, pontuacao,
+    milhos_coletados, total_milhos,
+    nome_fase, checkpoint_ativo
+):
+
+    largura = tela.get_width()
+
+    painel = pygame.Surface(
+        (largura - 24, 78),
+        pygame.SRCALPHA
+    )
+
+    pygame.draw.rect(
+        painel, (25, 25, 35, 225),
+        painel.get_rect(),
+        border_radius=10
+    )
+
+    pygame.draw.rect(
+        painel, (125, 125, 145, 220),
+        painel.get_rect(),
+        width=2,
+        border_radius=10
+    )
+
+    tela.blit(painel, (12, 10))
+
+    fonte = pygame.font.Font(None, 26)
+    fonte_pequena = pygame.font.Font(None, 22)
+
+    # Corações
+    for i in range(3):
+
+        coracao = criar_coracao(i < vidas)
+
+        tela.blit(
+            coracao, (25 + i * 37, 22)
+        )
+
+    # Pontuação
+    texto = fonte.render(
+        f"Pontos: {pontuacao}",
+        True, (255, 255, 255)
+    )
+
+    tela.blit(texto, (175, 27))
+
+    # Milhos
+    milho = criar_milho()
+
+    tela.blit(milho, (355, 23))
+
+    texto = fonte.render(
+        f"{milhos_coletados}/{total_milhos}",
+        True, (255, 225, 100)
+    )
+
+    tela.blit(texto, (385, 27))
+
+    # Nome da fase
+    texto = fonte.render(
+        nome_fase,
+        True, (240, 220, 150)
+    )
+
+    tela.blit(
+        texto,
+        texto.get_rect(
+            topright=(largura - 28, 27)
+        )
+    )
+
+    # Checkpoint
+    texto = fonte_pequena.render(
+        f"Checkpoints: {checkpoint_ativo + 1}/2",
+        True, (140, 220, 165)
+    )
+
+    tela.blit(texto, (25, 62))
