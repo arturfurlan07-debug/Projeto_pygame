@@ -74,3 +74,58 @@ class Sons:
         if self.ativo and nome in self.efeitos:
 
             self.efeitos[nome].play()
+    # Criar uma melodia original para o jogo
+    def criar_musica(self):
+
+        notas = [
+            261.63, 329.63, 392.00, 523.25,
+            392.00, 329.63, 293.66, 349.23,
+            440.00, 587.33, 440.00, 349.23,
+            329.63, 392.00, 293.66, 261.63
+        ]
+
+        dados = bytearray()
+
+        for nota in notas:
+
+            som = self.criar_som(
+                nota, nota, 0.25
+            )
+
+            dados.extend(som.get_raw())
+
+        musica = pygame.mixer.Sound(
+            buffer=bytes(dados)
+        )
+
+        musica.set_volume(0.12)
+
+        return musica
+
+
+    # Iniciar música em repetição
+    def iniciar_musica(self):
+
+        if not self.ativo:
+            return
+
+        self.musica = self.criar_musica()
+
+        self.canal_musica = self.musica.play(
+            loops=-1
+        )
+
+
+    # Ativar ou desativar música
+    def alternar_musica(self):
+
+        if not self.ativo:
+            return
+
+        if self.musica.get_volume() > 0:
+
+            self.musica.set_volume(0)
+
+        else:
+
+            self.musica.set_volume(0.12)

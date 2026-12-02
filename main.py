@@ -26,7 +26,7 @@ pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V1.4")
+pygame.display.set_caption("Galo da Fatec - V1.5")
 
 relogio = pygame.time.Clock()
 
@@ -34,6 +34,7 @@ fonte = pygame.font.Font(None, 32)
 fonte_grande = pygame.font.Font(None, 70)
 menu = Menu()
 sons = Sons()
+sons.iniciar_musica()
 
 estado = "menu"
 inicio_pausa = 0
@@ -81,6 +82,9 @@ pontos_flutuantes = []
 velocidade_y = 0
 no_chao = True
 
+ultimo_contato_chao = -1000
+pedido_pulo = -1000
+
 # Informações do jogo
 vidas = VIDAS_INICIAIS
 pontuacao = 0
@@ -105,8 +109,11 @@ def receber_dano():
 
     global vidas, game_over
     global velocidade_y, no_chao, ultimo_dano
+    global ultimo_contato_chao, pedido_pulo
 
     vidas -= 1
+    ultimo_contato_chao = -1000
+    pedido_pulo = -1000
     sons.tocar("dano")
     ultimo_dano = pygame.time.get_ticks()
 
@@ -114,7 +121,15 @@ def receber_dano():
         game_over = True
         sons.tocar("derrota")
     else:
-        jogador.topleft = posicao_checkpoint
+        if checkpoint_ativo >= 0:
+
+            jogador.topleft = encontrar_posicao_segura(
+                checkpoints[checkpoint_ativo]
+            )
+
+        else:
+
+            jogador.topleft = posicao_checkpoint
 
         velocidade_y = 0
         no_chao = True
@@ -131,6 +146,8 @@ def reiniciar_jogo():
     global camera_x, game_over, vitoria
     global posicao_checkpoint, checkpoint_ativo
     global direcao_jogador, movimento_x
+    global ultimo_contato_chao, pedido_pulo
+    global inicio_fala
     particulas.clear()
     pontos_flutuantes.clear()
 
@@ -276,7 +293,53 @@ def desenhar_pontos_flutuantes():
 
         tela.blit(sombra, rect.move(2, 2))
         tela.blit(texto, rect)
+# Encontrar posição segura para reaparecer
+def encontrar_posicao_segura(checkpoint):
 
+    centro = checkpoint.centerx
+
+    for distancia in range(0, 401, 10):
+
+        for direcao in [1, -1]:
+
+            x = centro - 25 + distancia * direcao
+
+            candidato = pygame.Rect(
+                x, 450, 50, 50
+            )
+
+            if (
+                candidato.left < 0
+                or candidato.right > LARGURA_MAPA
+            ):
+                continue
+
+            # Verificar se existe chão
+            tem_chao = any(
+                parte.left <= candidato.left
+                and parte.right >= candidato.right
+                and parte.top == candidato.bottom
+                for parte in chao
+            )
+
+            # Verificar obstáculos
+            livre = not any(
+                candidato.colliderect(plataforma)
+                for plataforma in plataformas
+            )
+
+            # Evitar nascer junto a um inimigo
+            seguro = not any(
+                candidato.inflate(60, 20).colliderect(
+                    inimigo.rect
+                )
+                for inimigo in inimigos
+            )
+
+            if tem_chao and livre and seguro:
+                return candidato.topleft
+
+    return (100, 450)
 # Loop principal
 while executando:
 
@@ -290,6 +353,11 @@ while executando:
             executando = False
 
         if evento.type == pygame.KEYDOWN:
+             # Ativar ou desativar música
+            if evento.key == pygame.K_F2:
+
+                sons.alternar_musica()
+                continue
              # Controlar diálogo aberto
             if dialogo_aberto:
 
@@ -303,6 +371,16 @@ while executando:
                     pygame.K_e,
                     pygame.K_RETURN
                 ):
+
+                    duracao_fala = len(
+                        npc.falas[indice_dialogo]
+                    ) * 25
+
+                    if tempo_atual - inicio_fala < duracao_fala:
+
+                        inicio_fala = tempo_atual - duracao_fala
+
+                        continue
 
                     indice_dialogo += 1
                     inicio_fala = tempo_atual
@@ -461,12 +539,9 @@ while executando:
                         inicio_pausa = tempo_atual
                         estado = "pausa"
 
-                    elif evento.key == pygame.K_SPACE and no_chao:
+                    elif evento.key == pygame.K_SPACE:
 
-                        velocidade_y = FORCA_PULO
-                        no_chao = False
-
-                        sons.tocar("pulo")
+                        pedido_pulo = tempo_atual
 
     if not executando:
         break
@@ -511,6 +586,24 @@ while executando:
 
     # Atualizar jogo
     if not game_over and not vitoria and not dialogo_aberto:
+
+        # Registrar o último contato com o chão
+        if no_chao:
+            ultimo_contato_chao = tempo_atual
+
+        # Verificar se existe um pedido de pulo válido
+        if (
+            tempo_atual - pedido_pulo <= BUFFER_PULO
+            and tempo_atual - ultimo_contato_chao <= TOLERANCIA_PULO
+        ):
+
+            velocidade_y = FORCA_PULO
+            no_chao = False
+
+            pedido_pulo = -1000
+            ultimo_contato_chao = -1000
+
+            sons.tocar("pulo")
 
         teclas = pygame.key.get_pressed()
 
@@ -582,7 +675,7 @@ while executando:
 
             # Atualizar inimigos
             for inimigo in inimigos:
-                inimigo.atualizar()
+                inimigo.atualizar(chao, plataformas)
 
             # Combate
             for inimigo in inimigos[:]:
@@ -590,7 +683,11 @@ while executando:
                 if jogador.colliderect(inimigo.rect):
 
                     # Ataque por cima
-                    if velocidade_antes_colisao > 0 and posicao_anterior.bottom <= inimigo.rect.top:
+                    if (
+                        velocidade_antes_colisao > 0
+                        and posicao_anterior.bottom <= inimigo.rect.top + 6
+                        and jogador.centery < inimigo.rect.centery
+                    ):
 
                         jogador.bottom = inimigo.rect.top
                         velocidade_y = -10
@@ -657,8 +754,7 @@ while executando:
                             sons.tocar("checkpoint")
 
                             posicao_checkpoint = (
-                                checkpoint.centerx - 25,
-                                450
+                                encontrar_posicao_segura(checkpoint)
                             )
 
                 # Verificar vitória

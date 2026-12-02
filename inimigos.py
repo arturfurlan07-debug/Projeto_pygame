@@ -1,12 +1,17 @@
-from fases import FASES
+
 import pygame
 
+from fases import FASES
 from visual import criar_robo
 
 
 class Inimigo:
 
-    def __init__(self, x, y, limite_esquerdo, limite_direito):
+    def __init__(
+        self, x, y,
+        limite_esquerdo,
+        limite_direito
+    ):
 
         self.rect = pygame.Rect(x, y, 40, 40)
 
@@ -16,30 +21,71 @@ class Inimigo:
         self.limite_esquerdo = limite_esquerdo
         self.limite_direito = limite_direito
 
-        # Quadros de animação
         self.sprites = [
-            criar_robo(i) for i in range(3)
+            criar_robo(i)
+            for i in range(3)
         ]
 
-    def atualizar(self):
 
-        self.rect.x += self.velocidade * self.direcao
+    def atualizar(self, chao, plataformas):
 
-        if self.rect.left <= self.limite_esquerdo:
+        proxima_posicao = self.rect.move(
+            self.velocidade * self.direcao,
+            0
+        )
 
-            self.rect.left = self.limite_esquerdo
-            self.direcao = 1
+        # Verificar limites da patrulha
+        if (
+            proxima_posicao.left < self.limite_esquerdo
+            or proxima_posicao.right > self.limite_direito
+        ):
 
-        elif self.rect.right >= self.limite_direito:
+            self.direcao *= -1
+            return
 
-            self.rect.right = self.limite_direito
-            self.direcao = -1
+        # Verificar obstáculos
+        for obstaculo in plataformas:
+
+            if proxima_posicao.colliderect(obstaculo):
+
+                self.direcao *= -1
+                return
+
+        # Verificar se existe chão à frente
+        if self.direcao > 0:
+            frente = proxima_posicao.right - 1
+
+        else:
+            frente = proxima_posicao.left
+
+        sensor = pygame.Rect(
+            frente,
+            proxima_posicao.bottom,
+            2,
+            5
+        )
+
+        existe_chao = any(
+            sensor.colliderect(parte)
+            for parte in chao + plataformas
+        )
+
+        if not existe_chao:
+
+            self.direcao *= -1
+            return
+
+        # Movimentação válida
+        self.rect = proxima_posicao
+
 
     def desenhar(self, tela, camera_x):
 
         tempo = pygame.time.get_ticks()
 
-        quadro = (tempo // 120) % len(self.sprites)
+        quadro = (
+            tempo // 120
+        ) % len(self.sprites)
 
         sprite = self.sprites[quadro]
 
@@ -51,13 +97,23 @@ class Inimigo:
 
         tela.blit(
             sprite,
-            self.rect.move(-camera_x, 0)
+            self.rect.move(-int(camera_x), 0)
         )
 
 
 def criar_inimigos(fase=0):
 
-    return [
-        Inimigo(*dados)
-        for dados in FASES[fase]["inimigos"]
-    ]
+    inimigos = []
+
+    # Aumento gradual da velocidade
+    velocidades = [2, 2, 3, 3, 4, 4]
+
+    for dados in FASES[fase]["inimigos"]:
+
+        inimigo = Inimigo(*dados)
+
+        inimigo.velocidade = velocidades[fase]
+
+        inimigos.append(inimigo)
+
+    return inimigos
