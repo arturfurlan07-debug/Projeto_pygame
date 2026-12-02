@@ -549,48 +549,189 @@ def desenhar_degrau(tela, plataforma, camera_x):
             5
         )
 
+
 # Fase 3 - Arquibancada
 def arquibancada(tela, camera_x):
 
-    base(tela, (220, 225, 220), (155, 165, 165))
+    camera = int(camera_x)
 
-    deslocamento = int(camera_x * 0.35) % 700
+    base(
+        tela,
+        (230, 228, 220),
+        (100, 65, 140)
+    )
 
-    for x in range(-700, LARGURA + 700, 700):
+    metal = (75, 80, 90)
+    vidro = (155, 195, 210)
 
-        x -= deslocamento
+    # Estruturas do teto
+    for x in range(0, 4000, 500):
 
-        # Grandes janelas
+        x -= camera
+
         pygame.draw.rect(
-            tela, VIDRO,
-            (x + 30, 100, 620, 200)
+            tela, metal,
+            (x, 0, 20, 75)
         )
 
-        # Estruturas metálicas
-        for i in range(0, 650, 100):
+        pygame.draw.rect(
+            tela, (125, 130, 140),
+            (x, 65, 500, 12)
+        )
 
-            pygame.draw.line(
-                tela, CINZA,
-                (x + i, 70),
-                (x + i, 300),
-                5
-            )
+    # Grandes janelas
+    for x in range(80, 4000, 650):
 
-        # Bancos em degraus
-        for i in range(4):
+        x -= camera
 
-            y = 460 - i * 48
+        pygame.draw.rect(
+            tela, metal,
+            (x, 110, 500, 210)
+        )
+
+        pygame.draw.rect(
+            tela, vidro,
+            (x + 6, 116, 488, 198)
+        )
+
+        # Reflexos do vidro
+        pygame.draw.polygon(
+            tela, (205, 230, 235),
+            [
+                (x + 20, 125),
+                (x + 100, 125),
+                (x + 20, 260)
+            ]
+        )
+
+        # Divisórias metálicas
+        for i in range(1, 5):
 
             pygame.draw.rect(
-                tela, (165, 150, 130),
-                (x + i * 65, y, 520 - i * 100, 45)
+                tela, metal,
+                (x + i * 100, 110, 5, 210)
             )
+
+        pygame.draw.rect(
+            tela, metal,
+            (x, 215, 500, 5)
+        )
+
+    # Colunas
+    for x in range(600, 4000, 650):
+
+        x -= camera
+
+        pygame.draw.rect(
+            tela, (175, 175, 180),
+            (x, 75, 35, 425)
+        )
+
+        pygame.draw.rect(
+            tela, (140, 140, 150),
+            (x + 28, 75, 7, 425)
+        )
+
+    # Placa do espaço de convivência
+    placa = pygame.Rect(
+        100 - camera, 85, 300, 45
+    )
+
+    pygame.draw.rect(
+        tela, (65, 55, 85),
+        placa,
+        border_radius=4
+    )
+
+    fonte = pygame.font.Font(None, 30)
+
+    texto = fonte.render(
+        "ESPACO DE CONVIVENCIA",
+        True, (245, 245, 245)
+    )
+
+    tela.blit(
+        texto,
+        texto.get_rect(center=placa.center)
+    )
+
+    # Bancos decorativos junto à parede
+    for x in [50, 1200, 2100, 3400]:
+
+        x -= camera
+
+        pygame.draw.rect(
+            tela, (120, 80, 50),
+            (x, 455, 180, 12)
+        )
+
+        pygame.draw.rect(
+            tela, (175, 125, 80),
+            (x, 455, 180, 5)
+        )
+
+        # Sustentação dos bancos
+        for pe in [10, 160]:
 
             pygame.draw.rect(
-                tela, MADEIRA,
-                (x + i * 65, y, 520 - i * 100, 10)
+                tela, metal,
+                (x + pe, 467, 10, 33)
             )
 
+    # Rodapé
+    pygame.draw.rect(
+        tela, (65, 55, 85),
+        (0, 490, LARGURA, 10)
+    )
+
+
+# Plataformas da arquibancada
+def desenhar_arquibancada(tela, plataforma, camera_x):
+
+    rect = plataforma.move(-int(camera_x), 0)
+
+    # Estrutura de madeira
+    pygame.draw.rect(
+        tela, (120, 80, 50), rect
+    )
+
+    # Parte superior do banco
+    pygame.draw.rect(
+        tela, (190, 145, 95),
+        (rect.x, rect.y, rect.width, 6)
+    )
+
+    # Acabamento frontal
+    pygame.draw.rect(
+        tela, (155, 105, 65),
+        (
+            rect.x + 2,
+            rect.y + 6,
+            max(1, rect.width - 4),
+            max(1, rect.height - 10)
+        )
+    )
+
+    # Textura da madeira
+    for x in range(rect.x + 12, rect.right - 5, 28):
+
+        pygame.draw.line(
+            tela, (135, 90, 55),
+            (x, rect.y + 6),
+            (x, rect.bottom - 4),
+            2
+        )
+
+    # Sombra inferior
+    pygame.draw.rect(
+        tela, (85, 60, 45),
+        (
+            rect.x,
+            rect.bottom - 4,
+            rect.width,
+            4
+        )
+    )
 
 # Fase 4 - Auditório
 def auditorio(tela, camera_x):

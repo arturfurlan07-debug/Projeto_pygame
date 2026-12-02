@@ -5,7 +5,8 @@ from npcs import criar_npc, desenhar_dialogo
 from cenarios import (
     desenhar_cenario,
     desenhar_vidro_secretaria,
-    desenhar_degrau
+    desenhar_degrau,
+    desenhar_arquibancada
 )
 from menu import Menu
 from sons import Sons
@@ -616,6 +617,9 @@ while executando:
 
         if fase_atual == 1:
             desenhar_degrau(tela, plataforma, camera_x)
+
+        elif fase_atual == 2:
+            desenhar_arquibancada(tela, plataforma, camera_x)
 
         else:
             desenhar_plataforma(tela, plataforma, camera_x)

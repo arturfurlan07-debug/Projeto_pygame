@@ -40,8 +40,9 @@ PERSONAGENS = [
         "cabelo": (45, 30, 25),
         "oculos": False,
         "falas": [
-            "Eu estava descansando aqui...",
-            "Mas esses robos nao deixam ninguem em paz!"
+            "E ai, galo! Tambem veio descansar entre as aulas?",
+            "tem um problema...",
+            "esses robos nao deixam ninguem em paz!"
         ]
     },
     {
