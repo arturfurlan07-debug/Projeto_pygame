@@ -29,9 +29,10 @@ PERSONAGENS = [
         "cabelo": (65, 40, 25),
         "oculos": False,
         "falas": [
-            "E ai, galo! Vai subir as escadas?",
-            "Use os degraus para alcancar lugares mais altos."
-        ]
+            "E ai, galo! Indo para o segundo andar?",
+            "Cuidado com os degraus!",
+            "Daqui a pouco comeca a aula do Orlando."
+]
     },
     {
         "nome": "Estudante",
@@ -53,7 +54,8 @@ PERSONAGENS = [
         "oculos": False,
         "falas": [
             "Silencio! Estamos no auditorio!",
-            "Parece que os robos tomaram conta do palco."
+            "Hoje teremos uma apresentacao sobre Pygame.",
+            "Mas Parece que os robos tomaram conta do palco."
         ]
     },
     {

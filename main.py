@@ -5,8 +5,7 @@ from npcs import criar_npc, desenhar_dialogo
 from cenarios import (
     desenhar_cenario,
     desenhar_vidro_secretaria,
-    desenhar_degrau,
-    desenhar_arquibancada
+    desenhar_plataforma_tematica
 )
 from menu import Menu
 from sons import Sons
@@ -612,18 +611,15 @@ while executando:
     for parte in chao:
         desenhar_chao(tela, parte, camera_x)
 
-    # Desenhar plataformas
+    # Desenhar plataformas temáticas
     for plataforma in plataformas:
 
-        if fase_atual == 1:
-            desenhar_degrau(tela, plataforma, camera_x)
-
-        elif fase_atual == 2:
-            desenhar_arquibancada(tela, plataforma, camera_x)
-
-        else:
-            desenhar_plataforma(tela, plataforma, camera_x)
-
+        desenhar_plataforma_tematica(
+            tela,
+            plataforma,
+            camera_x,
+            fase_atual
+        )
     # Desenhar milhos animados
     for milho in milhos:
 
