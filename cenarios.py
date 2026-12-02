@@ -825,43 +825,6 @@ def sala_aula(tela, camera_x):
         )
 
 
-# Plataformas da sala de aula
-def desenhar_mesa(tela, plataforma, camera_x):
-
-    rect = plataforma.move(-int(camera_x), 0)
-
-    # Corpo da plataforma
-    pygame.draw.rect(
-        tela, (120, 95, 70), rect
-    )
-
-    # Tampo de madeira
-    pygame.draw.rect(
-        tela, (195, 150, 100),
-        (rect.x, rect.y, rect.width, 8)
-    )
-
-    # Acabamento inferior
-    pygame.draw.rect(
-        tela, (85, 65, 50),
-        (rect.x, rect.bottom - 4, rect.width, 4)
-    )
-
-    # Pés decorativos
-    for x in [rect.x + 8, rect.right - 15]:
-
-        altura = max(
-            0, min(65, 500 - rect.bottom)
-        )
-
-        if altura > 0:
-
-            pygame.draw.rect(
-                tela, (85, 90, 100),
-                (x, rect.bottom, 7, altura)
-            )
-
-
 # Fase 6 - Laboratório de IA
 def laboratorio(tela, camera_x):
 
@@ -945,36 +908,6 @@ def laboratorio(tela, camera_x):
         texto,
         texto.get_rect(center=placa.center)
     )
-
-
-# Plataformas do laboratório
-def desenhar_bancada(tela, plataforma, camera_x):
-
-    rect = plataforma.move(-int(camera_x), 0)
-
-    pygame.draw.rect(
-        tela, (55, 65, 85), rect
-    )
-
-    pygame.draw.rect(
-        tela, (140, 155, 175),
-        (rect.x, rect.y, rect.width, 8)
-    )
-
-    # Indicadores luminosos
-    for x in range(rect.x + 10, rect.right - 10, 25):
-
-        pygame.draw.rect(
-            tela, (65, 210, 170),
-            (x, rect.y + 10, 12, 4)
-        )
-
-    pygame.draw.rect(
-        tela, (30, 40, 55),
-        (rect.x, rect.bottom - 4, rect.width, 4)
-    )
-
-
 
 # Banco azul da recepção
 def desenhar_banco(tela, plataforma, camera_x):

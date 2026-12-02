@@ -17,17 +17,20 @@ from fases import FASES
 from visual import (
     criar_galo,
     criar_milho,
-    desenhar_fundo,
     desenhar_chao,
-    desenhar_plataforma,
     desenhar_milho,
     desenhar_hud
 )
 pygame.init()
 
 # Configurações da janela
-tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V1.6")
+tela = pygame.display.set_mode(
+    (LARGURA, ALTURA),
+    pygame.SCALED
+)
+
+pygame.display.set_icon(criar_galo())
+pygame.display.set_caption("Galo da Fatec - V2.0")
 
 relogio = pygame.time.Clock()
 
@@ -358,6 +361,11 @@ while executando:
             executando = False
 
         if evento.type == pygame.KEYDOWN:
+            # Alternar tela cheia
+            if evento.key == pygame.K_F11:
+
+                pygame.display.toggle_fullscreen()
+                continue            
              # Ativar ou desativar música
             if evento.key == pygame.K_F2:
 
@@ -891,11 +899,13 @@ while executando:
                 imagem_galo, True, False
             )
 
+        limites_sprite = imagem_galo.get_bounding_rect()
+
         tela.blit(
             imagem_galo,
             (
                 jogador.centerx - 32 - camera_x,
-                jogador.bottom - 64
+                jogador.bottom - limites_sprite.bottom
             )
         )
     # Efeitos visuais
