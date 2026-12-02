@@ -74,28 +74,129 @@ class Sons:
         if self.ativo and nome in self.efeitos:
 
             self.efeitos[nome].play()
-    # Criar uma melodia original para o jogo
+    
+    # Trilha sonora original do jogo
     def criar_musica(self):
 
-        notas = [
-            261.63, 329.63, 392.00, 523.25,
-            392.00, 329.63, 293.66, 349.23,
-            440.00, 587.33, 440.00, 349.23,
-            329.63, 392.00, 293.66, 261.63
+        taxa, formato, canais = pygame.mixer.get_init()
+
+        notas = {
+            "C": 261.63,
+            "D": 293.66,
+            "E": 329.63,
+            "F": 349.23,
+            "G": 392.00,
+            "A": 440.00,
+            "B": 493.88,
+            "C5": 523.25,
+            "D5": 587.33,
+            "E5": 659.25,
+            "-": 0
+        }
+
+        melodia = [
+            # Primeira parte
+            "C", "E", "G", "E",
+            "C5", "G", "E", "-",
+
+            "D", "F", "A", "F",
+            "D5", "A", "F", "-",
+
+            "E", "G", "B", "G",
+            "E5", "B", "G", "-",
+
+            "F", "A", "C5", "A",
+            "G", "E", "D", "-",
+
+            # Segunda parte
+            "G", "C5", "E5", "C5",
+            "G", "E", "G", "-",
+
+            "A", "D5", "F", "A",
+            "D5", "C5", "A", "-",
+
+            "E", "G", "C5", "G",
+            "E", "D", "E", "G",
+
+            "F", "D", "G", "B",
+            "C5", "G", "C", "-"
         ]
 
-        dados = bytearray()
+        baixos = [
+            "C", "D", "E", "F",
+            "C", "D", "C", "G"
+        ]
 
-        for nota in notas:
+        duracao = 0.24
+        amostras = int(taxa * duracao)
 
-            som = self.criar_som(
-                nota, nota, 0.25
-            )
+        dados = array("h")
 
-            dados.extend(som.get_raw())
+        for indice, nota in enumerate(melodia):
+
+            frequencia = notas[nota]
+
+            baixo = notas[baixos[indice // 8]] / 2
+
+            for i in range(amostras):
+
+                t = i / taxa
+                progresso = i / amostras
+
+                # Suavizar inicio e final da nota
+                envelope = min(
+                    1,
+                    progresso * 20,
+                    (1 - progresso) * 5
+                )
+
+                # Melodia principal
+                principal = 0
+
+                if frequencia > 0:
+
+                    principal = (
+                        math.sin(
+                            2 * math.pi * frequencia * t
+                        ) * 3500
+                    )
+
+                    principal += (
+                        math.sin(
+                            4 * math.pi * frequencia * t
+                        ) * 700
+                    )
+
+                # Acompanhamento grave
+                acompanhamento = (
+                    math.sin(
+                        2 * math.pi * baixo * t
+                    ) * 1500
+                )
+
+                # Batida ritmica
+                batida = 0
+
+                if indice % 2 == 0:
+
+                    batida = (
+                        math.sin(2 * math.pi * 90 * t)
+                        * 1800
+                        * math.exp(-t * 35)
+                    )
+
+                valor = int(
+                    (principal + acompanhamento)
+                    * envelope
+                    + batida
+                )
+
+                for _ in range(canais):
+
+                    dados.append(valor)
 
         musica = pygame.mixer.Sound(
-            buffer=bytes(dados)
+            buffer=dados.tobytes()
         )
 
         musica.set_volume(0.12)
@@ -103,29 +204,60 @@ class Sons:
         return musica
 
 
-    # Iniciar música em repetição
+    # Iniciar musica em repeticao
     def iniciar_musica(self):
 
         if not self.ativo:
             return
 
+        self.volume_musica = 0.12
+        self.musica_mutada = False
+
         self.musica = self.criar_musica()
+
+        self.musica.set_volume(self.volume_musica)
 
         self.canal_musica = self.musica.play(
             loops=-1
         )
 
 
-    # Ativar ou desativar música
+    # Ativar ou desativar musica
     def alternar_musica(self):
 
         if not self.ativo:
             return
 
-        if self.musica.get_volume() > 0:
+        self.musica_mutada = not self.musica_mutada
+
+        if self.musica_mutada:
 
             self.musica.set_volume(0)
 
         else:
 
-            self.musica.set_volume(0.12)
+            self.musica.set_volume(self.volume_musica)
+
+
+    # Ajustar volume da musica
+    def ajustar_volume(self, quantidade):
+
+        if not self.ativo:
+            return
+
+        self.volume_musica = round(
+            max(
+                0.0,
+                min(1.0, self.volume_musica + quantidade)
+            ),
+            2
+        )
+
+        self.musica_mutada = False
+
+        self.musica.set_volume(self.volume_musica)
+
+        print(
+            f"Volume da musica: "
+            f"{int(self.volume_musica * 100)}%"
+        )

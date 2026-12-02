@@ -272,7 +272,7 @@ def criar_galo(quadro=0, estado="parado"):
     )
 
 #Criar sprite do robo em pixel art
-def criar_robo(quadro=0):
+def criar_robo(quadro=0, tipo="normal"):
 
     imagem = pygame.Surface(
         (32, 32), pygame.SRCALPHA
@@ -281,6 +281,16 @@ def criar_robo(quadro=0):
     escuro = (35, 40, 50)
     metal = (120, 135, 150)
     luz = (190, 205, 215)
+
+    if tipo == "veloz":
+
+        metal = (220, 115, 35)
+        luz = (255, 190, 95)
+
+    elif tipo == "voador":
+
+        metal = (45, 130, 205)
+        luz = (130, 215, 255)
 
     # Antena
     pygame.draw.rect(
@@ -360,9 +370,40 @@ def criar_robo(quadro=0):
         (19 - passo, 27, 7, 5)
     )
 
-    return pygame.transform.scale(
-        imagem, (40, 40)
-    )
+    if tipo == "voador":
+
+        # Helice superior
+        pygame.draw.rect(
+            imagem, escuro,
+            (14, 0, 4, 6)
+        )
+
+        largura_helice = [28, 16, 8][quadro % 3]
+
+        pygame.draw.rect(
+            imagem, luz,
+            (
+                16 - largura_helice // 2,
+                0,
+                largura_helice,
+                3
+            )
+        )
+
+        # Propulsores inferiores
+        pygame.draw.rect(
+            imagem, (40, 180, 255),
+            (8, 28, 5, 4)
+        )
+
+        pygame.draw.rect(
+            imagem, (40, 180, 255),
+            (19, 28, 5, 4)
+        )
+
+    tamanho = (32, 32) if tipo == "veloz" else (40, 40)
+
+    return pygame.transform.scale(imagem, tamanho)
 
 
 def criar_milho():
@@ -609,9 +650,9 @@ def criar_coracao(cheio=True):
 def desenhar_hud(
     tela, vidas, pontuacao,
     milhos_coletados, total_milhos,
-    nome_fase, checkpoint_ativo
+    nome_fase, checkpoint_ativo,
+    total_checkpoints
 ):
-
     largura = tela.get_width()
 
     painel = pygame.Surface(
@@ -681,7 +722,7 @@ def desenhar_hud(
 
     # Checkpoint
     texto = fonte_pequena.render(
-        f"Checkpoints: {checkpoint_ativo + 1}/2",
+        f"Checkpoints: {checkpoint_ativo + 1}/{total_checkpoints}",
         True, (140, 220, 165)
     )
 

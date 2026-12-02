@@ -310,26 +310,32 @@ class Menu:
             "CONTROLES",
             self.fonte_titulo,
             self.dourado,
-            80
+            60
         )
 
         controles = [
             ("A / D ou SETAS", "Movimentar o galo"),
             ("ESPACO", "Pular"),
+            ("SEGURAR ESPACO", "Planar durante a queda"),
             ("E", "Conversar com NPCs"),
-            ("ENTER", "Avancar dialogo"),
-            ("P / ESC", "Pausar o jogo"),
-            ("R", "Reiniciar a partida")
+            ("ENTER / E", "Avancar dialogo"),
+            ("P / ESC", "Pausar ou continuar"),
+            ("R", "Reiniciar na pausa ou resultado"),
+            ("M", "Voltar ao menu na pausa ou resultado"),
+            ("F2", "Ativar ou desativar musica"),
+            ("F4 / F5", "Diminuir / aumentar volume"),
+            ("F3", "Exibir colisoes"),
+            ("F11", "Alternar tela cheia")
         ]
 
         for i, (tecla, descricao) in enumerate(controles):
 
-            y = 145 + i * 60
+            y = 115 + i * 35
 
             pygame.draw.rect(
                 tela, (40, 45, 65),
-                (150, y, 700, 48),
-                border_radius=7
+                (90, y, 820, 34),
+                border_radius=6
             )
 
             imagem_tecla = self.fonte_texto.render(
@@ -341,11 +347,11 @@ class Menu:
             )
 
             tela.blit(
-                imagem_tecla, (170, y + 13)
+                imagem_tecla, (115, y + 7)
             )
 
             tela.blit(
-                imagem_descricao, (450, y + 13)
+                imagem_descricao, (385, y + 7)
             )
 
         self.texto(
@@ -353,8 +359,9 @@ class Menu:
             "ESC - Voltar ao menu",
             self.fonte_texto,
             self.cinza,
-            550
+            560
         )
+
 
 
     def desenhar_pausa(self, tela):

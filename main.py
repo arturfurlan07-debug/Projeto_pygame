@@ -381,9 +381,22 @@ while executando:
                 pygame.display.toggle_fullscreen()
                 continue            
              # Ativar ou desativar música
+            # Mutar ou desmutar musica
             if evento.key == pygame.K_F2:
 
                 sons.alternar_musica()
+                continue
+
+            # Diminuir volume
+            if evento.key == pygame.K_F4:
+
+                sons.ajustar_volume(-0.10)
+                continue
+
+            # Aumentar volume
+            if evento.key == pygame.K_F5:
+
+                sons.ajustar_volume(0.10)
                 continue
 
             if evento.key == pygame.K_F3:
@@ -998,7 +1011,8 @@ while executando:
         milhos_coletados,
         total_milhos,
         FASES[fase_atual]["nome"],
-        checkpoint_ativo
+        checkpoint_ativo,
+        len(checkpoints)
     )
 
     # Tela de vitória ou derrota

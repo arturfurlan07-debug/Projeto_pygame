@@ -914,6 +914,11 @@ def desenhar_banco(tela, plataforma, camera_x):
 
     rect = plataforma.move(-int(camera_x), 0)
 
+    # Estrutura inferior do banco
+    pygame.draw.rect(
+        tela, (45, 65, 95), rect
+    )
+
     # Assento
     pygame.draw.rect(
         tela, (40, 85, 155),
@@ -978,6 +983,11 @@ def desenhar_obstaculo_auditorio(
 
         desenhar_palco(tela, plataforma, camera_x)
         return
+
+    # Estrutura da poltrona
+    pygame.draw.rect(
+        tela, (85, 35, 45), rect
+    )
 
     # Encosto da poltrona
     pygame.draw.rect(
