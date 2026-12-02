@@ -261,3 +261,9 @@ class Sons:
             f"Volume da musica: "
             f"{int(self.volume_musica * 100)}%"
         )
+    def obter_volume(self):
+
+        if not self.ativo or self.musica_mutada:
+            return 0
+
+        return round(self.volume_musica * 100)

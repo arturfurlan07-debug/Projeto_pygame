@@ -16,7 +16,12 @@ class Menu:
     def __init__(self):
 
         self.fase_selecionada = 0
-        self.opcoes = ["Jogar", "Controles", "Sair"]
+        self.opcoes = [
+            "Jogar",
+            "Controles",
+            "Configuracoes",
+            "Sair"
+        ]
         self.selecionado = 0
 
         self.fonte_titulo = pygame.font.Font(None, 85)
@@ -360,6 +365,103 @@ class Menu:
             self.fonte_texto,
             self.cinza,
             560
+        )
+
+
+
+    def desenhar_configuracoes(self, tela, sons):
+
+        self.fundo(tela)
+
+        self.texto(
+            tela,
+            "CONFIGURACOES",
+            self.fonte_titulo,
+            self.dourado,
+            80
+        )
+
+        painel = pygame.Rect(150, 150, 700, 350)
+
+        pygame.draw.rect(
+            tela, (30, 35, 50),
+            painel, border_radius=15
+        )
+
+        pygame.draw.rect(
+            tela, self.dourado,
+            painel, 2, border_radius=15
+        )
+
+        volume = sons.obter_volume()
+
+        self.texto(
+            tela,
+            f"Volume da musica: {volume}%",
+            self.fonte_opcoes,
+            self.branco,
+            200
+        )
+
+        barra = pygame.Rect(250, 240, 500, 22)
+
+        pygame.draw.rect(
+            tela, (65, 70, 85),
+            barra, border_radius=6
+        )
+
+        if volume > 0:
+
+            pygame.draw.rect(
+                tela, self.dourado,
+                (250, 240, int(500 * volume / 100), 22),
+                border_radius=6
+            )
+
+        self.texto(
+            tela,
+            "SETAS ESQUERDA / DIREITA - Ajustar volume",
+            self.fonte_texto,
+            self.cinza,
+            295
+        )
+
+        self.texto(
+            tela,
+            "F2 - Mutar ou desmutar musica",
+            self.fonte_texto,
+            self.cinza,
+            330
+        )
+
+        tela_cheia = bool(
+            tela.get_flags() & pygame.FULLSCREEN
+        )
+
+        modo = "Ativada" if tela_cheia else "Desativada"
+
+        self.texto(
+            tela,
+            f"Tela cheia: {modo}",
+            self.fonte_opcoes,
+            self.branco,
+            390
+        )
+
+        self.texto(
+            tela,
+            "ENTER / F11 - Alternar tela cheia",
+            self.fonte_texto,
+            self.cinza,
+            435
+        )
+
+        self.texto(
+            tela,
+            "ESC - Voltar ao menu",
+            self.fonte_texto,
+            self.dourado,
+            550
         )
 
 

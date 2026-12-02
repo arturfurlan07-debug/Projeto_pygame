@@ -30,7 +30,7 @@ tela = pygame.display.set_mode(
 )
 
 pygame.display.set_icon(criar_galo())
-pygame.display.set_caption("Galo da Fatec - V2.0")
+pygame.display.set_caption("Galo da Fatec - V2.1w")
 
 relogio = pygame.time.Clock()
 
@@ -39,6 +39,7 @@ fonte_grande = pygame.font.Font(None, 70)
 menu = Menu()
 sons = Sons()
 sons.iniciar_musica()
+volume_ate = 0
 
 estado = "menu"
 inicio_pausa = 0
@@ -362,6 +363,60 @@ def encontrar_posicao_segura(checkpoint):
                 return candidato.topleft
 
     return (100, 450)
+
+# Indicador temporario de volume
+def desenhar_volume():
+
+    if pygame.time.get_ticks() >= volume_ate:
+        return
+
+    volume = sons.obter_volume()
+
+    painel = pygame.Rect(
+        LARGURA - 270, 90, 250, 85
+    )
+
+    pygame.draw.rect(
+        tela, (25, 30, 45),
+        painel, border_radius=10
+    )
+
+    pygame.draw.rect(
+        tela, AMARELO,
+        painel, 2, border_radius=10
+    )
+
+    mensagem = fonte.render(
+        f"Volume: {volume}%",
+        True, BRANCO
+    )
+
+    tela.blit(
+        mensagem,
+        (painel.x + 15, painel.y + 10)
+    )
+
+    pygame.draw.rect(
+        tela, (75, 80, 95),
+        (painel.x + 15, painel.y + 50, 220, 15),
+        border_radius=5
+    )
+
+    if volume > 0:
+
+        pygame.draw.rect(
+            tela, AMARELO,
+            (
+                painel.x + 15,
+                painel.y + 50,
+                int(220 * volume / 100),
+                15
+            ),
+            border_radius=5
+        )
+
+
+
 # Loop principal
 while executando:
 
@@ -385,21 +440,22 @@ while executando:
             if evento.key == pygame.K_F2:
 
                 sons.alternar_musica()
+                volume_ate = tempo_atual + 2000
                 continue
 
             # Diminuir volume
             if evento.key == pygame.K_F4:
 
                 sons.ajustar_volume(-0.10)
+                volume_ate = tempo_atual + 2000
                 continue
 
             # Aumentar volume
             if evento.key == pygame.K_F5:
 
                 sons.ajustar_volume(0.10)
+                volume_ate = tempo_atual + 2000
                 continue
-
-            if evento.key == pygame.K_F3:
 
                 mostrar_colisoes = not mostrar_colisoes
                 continue
@@ -481,6 +537,10 @@ while executando:
 
                     estado = "controles"
 
+                elif opcao == "Configuracoes":
+
+                    estado = "configuracoes"
+
                 elif opcao == "Sair":
 
                     executando = False
@@ -525,7 +585,24 @@ while executando:
                 if evento.key == pygame.K_ESCAPE:
 
                     estado = "menu"
+            # Configuracoes
+            elif estado == "configuracoes":
 
+                if evento.key == pygame.K_ESCAPE:
+
+                    estado = "menu"
+
+                elif evento.key == pygame.K_LEFT:
+
+                    sons.ajustar_volume(-0.10)
+
+                elif evento.key == pygame.K_RIGHT:
+
+                    sons.ajustar_volume(0.10)
+
+                elif evento.key == pygame.K_RETURN:
+
+                    pygame.display.toggle_fullscreen()
             # Jogo pausado
             elif estado == "pausa":
 
@@ -595,7 +672,7 @@ while executando:
     if estado == "menu":
 
         menu.desenhar(tela)
-
+        desenhar_volume()
         pygame.display.flip()
         relogio.tick(FPS)
 
@@ -604,7 +681,7 @@ while executando:
     if estado == "fases":
 
         menu.desenhar_fases(tela)
-
+        desenhar_volume() 
         pygame.display.flip()
         relogio.tick(FPS)
 
@@ -613,17 +690,25 @@ while executando:
     if estado == "controles":
 
         menu.desenhar_controles(tela)
-
+        desenhar_volume()
         pygame.display.flip()
         relogio.tick(FPS)
 
         continue
+    # Exibir configuracoes
+    if estado == "configuracoes":
 
+        menu.desenhar_configuracoes(tela, sons)
+        desenhar_volume()
+        pygame.display.flip()
+        relogio.tick(FPS)
+
+        continue
     # Exibir pausa
     if estado == "pausa":
 
         menu.desenhar_pausa(tela)
-
+        desenhar_volume()
         pygame.display.flip()
         relogio.tick(FPS)
 
@@ -1015,7 +1100,8 @@ while executando:
         len(checkpoints)
     )
 
-    # Tela de vitória ou derrota
+
+    # Tela de vitoria ou derrota
     if game_over or vitoria:
 
         escurecimento = pygame.Surface(
@@ -1023,69 +1109,122 @@ while executando:
             pygame.SRCALPHA
         )
 
-        escurecimento.fill((0, 0, 0, 180))
+        escurecimento.fill((0, 0, 0, 190))
 
         tela.blit(escurecimento, (0, 0))
 
+        painel = pygame.Rect(160, 65, 680, 470)
+
+        pygame.draw.rect(
+            tela, (25, 30, 45),
+            painel, border_radius=15
+        )
+
+        cor = VERMELHO if game_over else AMARELO
+
+        pygame.draw.rect(
+            tela, cor,
+            painel, 3, border_radius=15
+        )
+
+        ultima_fase = fase_atual == len(FASES) - 1
+
         if game_over:
 
-            desenhar_texto(
-                "GAME OVER",
-                fonte_grande,
-                VERMELHO,
-                180
-            )
+            titulo = "GAME OVER"
+
+        elif ultima_fase:
+
+            titulo = "FATEC SALVA!"
 
         else:
 
+            titulo = "FASE CONCLUIDA!"
+
+        desenhar_texto(
+            titulo, fonte_grande, cor, 125
+        )
+
+        desenhar_texto(
+            FASES[fase_atual]["nome"],
+            fonte, BRANCO, 180
+        )
+
+        total_inimigos = len(
+            FASES[fase_atual]["inimigos"]
+        )
+
+        derrotados = total_inimigos - len(inimigos)
+
+        resultados = [
+            f"Pontuacao: {pontuacao}",
+            f"Milhos coletados: {milhos_coletados}/{total_milhos}",
+            f"Robos derrotados: {derrotados}/{total_inimigos}",
+            f"Vidas restantes: {vidas}/{VIDAS_INICIAIS}"
+        ]
+
+        for i, resultado in enumerate(resultados):
+
             desenhar_texto(
-                "FASE CONCLUIDA!",
-                fonte_grande,
-                AMARELO,
-                180
+                resultado,
+                fonte,
+                BRANCO,
+                230 + i * 38
             )
 
-        desenhar_texto(
-            f"Pontuacao final: {pontuacao}",
-            fonte,
-            BRANCO,
-            260
+        pygame.draw.line(
+            tela,
+            (85, 90, 110),
+            (200, 370),
+            (800, 370),
+            2
         )
 
-        desenhar_texto(
-            f"Milhos coletados: {milhos_coletados}/{total_milhos}",
-            fonte,
-            BRANCO,
-            300
-        )
-
-        desenhar_texto(
-            "Pressione R para jogar novamente",
-            fonte,
-            BRANCO,
-            380
-        )
-
-        desenhar_texto(
-            "M - Selecao de fases | ESC - Menu principal",
-            fonte,
-            BRANCO,
-            420
-        )
         if vitoria:
 
-            mensagem = "ENTER - Proxima fase"
+            if ultima_fase:
 
-            if fase_atual == len(FASES) - 1:
+                mensagem = "Obrigado por jogar Galo da Fatec!"
 
-                mensagem = "ENTER - Selecao de fases"
+            else:
+
+                mensagem = "ENTER - Proxima fase"
+
+        else:
+
+            mensagem = "Nao desista! Tente novamente."
+
+        desenhar_texto(
+            mensagem,
+            fonte,
+            cor,
+            400
+        )
+
+        desenhar_texto(
+            "R - Reiniciar | M - Selecao de fases",
+            fonte,
+            BRANCO,
+            445
+        )
+
+        desenhar_texto(
+            "ESC - Menu principal",
+            fonte,
+            BRANCO,
+            480
+        )
+
+        if vitoria and ultima_fase:
 
             desenhar_texto(
-                mensagem,
+                "ENTER - Selecao de fases",
                 fonte,
                 AMARELO,
-                470
+                510
             )
+
+
     # Exibir caixa de diálogo
     if dialogo_aberto:
 
@@ -1097,9 +1236,9 @@ while executando:
         )
 
     # Atualizar tela
+    desenhar_volume()
     pygame.display.flip()
     relogio.tick(FPS)
 
 pygame.quit()
-
 #rodar o projeto , py -3.12 main.py
