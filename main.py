@@ -1,6 +1,8 @@
 import random
 import pygame
 
+from npcs import criar_npc, desenhar_dialogo
+from cenarios import desenhar_cenario
 from menu import Menu
 from sons import Sons
 from configuracoes import *
@@ -19,7 +21,7 @@ pygame.init()
 
 # Configurações da janela
 tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Galo da Fatec - V1.1")
+pygame.display.set_caption("Galo da Fatec - V1.2")
 
 relogio = pygame.time.Clock()
 
@@ -41,7 +43,13 @@ fase_atual = 0
 chao, plataformas, milhos, checkpoints, chegada = criar_mapa(fase_atual)
 
 inimigos = criar_inimigos(fase_atual)
+# Personagem da fase
+npc = criar_npc(fase_atual)
 
+# Sistema de diálogo
+dialogo_aberto = False
+indice_dialogo = 0
+inicio_dialogo = 0
 # Jogador
 jogador = pygame.Rect(100, 450, 50, 50)
 
@@ -108,6 +116,7 @@ def receber_dano():
 # Função para reiniciar o jogo
 def reiniciar_jogo():
 
+    global npc, dialogo_aberto, indice_dialogo, inicio_dialogo
     global total_milhos
     global chao, plataformas, milhos, checkpoints, chegada
     global inimigos, vidas, pontuacao, milhos_coletados
@@ -123,6 +132,11 @@ def reiniciar_jogo():
     chao, plataformas, milhos, checkpoints, chegada = criar_mapa(fase_atual)
 
     inimigos = criar_inimigos(fase_atual)
+    npc = criar_npc(fase_atual)
+
+    dialogo_aberto = False
+    indice_dialogo = 0
+    inicio_dialogo = 0
 
     total_milhos = len(milhos)
 
@@ -213,6 +227,49 @@ while executando:
             executando = False
 
         if evento.type == pygame.KEYDOWN:
+             # Controlar diálogo aberto
+            if dialogo_aberto:
+
+                if evento.key == pygame.K_ESCAPE:
+
+                    dialogo_aberto = False
+
+                    ultimo_dano += tempo_atual - inicio_dialogo
+
+                elif evento.key in (
+                    pygame.K_e,
+                    pygame.K_RETURN
+                ):
+
+                    indice_dialogo += 1
+
+                    if indice_dialogo >= len(npc.falas):
+
+                        dialogo_aberto = False
+                        indice_dialogo = 0
+
+                        ultimo_dano += tempo_atual - inicio_dialogo
+
+                continue
+
+            # Iniciar conversa com NPC
+            if (
+                estado == "jogo"
+                and not game_over
+                and not vitoria
+                and evento.key == pygame.K_e
+                and npc.perto(jogador)
+            ):
+
+                dialogo_aberto = True
+                indice_dialogo = 0
+                inicio_dialogo = tempo_atual
+
+                movimento_x = 0
+
+                sons.tocar("menu")
+
+                continue
 
             # Menu principal
             if estado == "menu":
@@ -388,7 +445,7 @@ while executando:
         continue
 
     # Atualizar jogo
-    if not game_over and not vitoria:
+    if not game_over and not vitoria and not dialogo_aberto:
 
         teclas = pygame.key.get_pressed()
 
@@ -543,8 +600,8 @@ while executando:
         )
 
 
-        # Desenhar fundo
-    desenhar_fundo(tela, camera_x)
+    # Desenhar cenário da fase atual
+    desenhar_cenario(tela, camera_x, fase_atual)
 
     # Desenhar chão
     for parte in chao:
@@ -606,7 +663,9 @@ while executando:
     # Desenhar inimigos
     for inimigo in inimigos:
         inimigo.desenhar(tela, camera_x)
-
+        
+    # Desenhar personagem da fase
+    npc.desenhar(tela, camera_x, jogador)
     # Invulnerabilidade temporária
     invulneravel = (
         tempo_atual - ultimo_dano < TEMPO_INVULNERAVEL
@@ -645,7 +704,8 @@ while executando:
             )
         )
      # Efeitos visuais
-    atualizar_particulas()    
+    if not dialogo_aberto:
+        atualizar_particulas()
     # Interface
     texto_vidas = fonte.render(
         f"Vidas: {vidas}", True, PRETO
@@ -755,8 +815,19 @@ while executando:
                 AMARELO,
                 470
             )
+    # Exibir caixa de diálogo
+    if dialogo_aberto:
+
+        desenhar_dialogo(
+            tela,
+            npc,
+            indice_dialogo
+        )
+
     # Atualizar tela
     pygame.display.flip()
     relogio.tick(FPS)
 
 pygame.quit()
+
+#rodar o projeto , py -3.12 main.py
