@@ -63,65 +63,283 @@ def porta(tela, x, y=140):
     ])
 
 
+
 # Fase 1 - Recepção
 def recepcao(tela, camera_x):
 
-    base(tela, (235, 225, 200), ROXO)
+    camera = int(camera_x)
 
-    deslocamento = int(camera_x * 0.5)
+    # Cores do ambiente
+    parede = (230, 228, 220)
+    roxo = (100, 65, 140)
+    metal = (75, 80, 90)
+    vidro = (155, 195, 210)
+    azul_banco = (45, 85, 155)
 
-    # Parede amarela e identificação
-    x = 20 - deslocamento
+    base(tela, parede, roxo)
+
+    # Área externa da entrada
+    pygame.draw.rect(
+        tela, (195, 200, 195),
+        (-camera, 70, 150, 430)
+    )
+
+    # Banco azul da entrada
+    pygame.draw.rect(
+        tela, azul_banco,
+        (10 - camera, 410, 125, 30),
+        border_radius=4
+    )
 
     pygame.draw.rect(
-        tela, AMARELO,
-        (x, 70, 190, 430)
+        tela, (65, 115, 190),
+        (5 - camera, 440, 135, 14)
     )
 
-    fonte = pygame.font.Font(None, 42)
+    # Pés do banco
+    for x in [15, 120]:
+
+        pygame.draw.rect(
+            tela, metal,
+            (x - camera, 454, 8, 46)
+        )
+
+    # Coluna da entrada
+    pygame.draw.rect(
+        tela, (175, 178, 180),
+        (140 - camera, 70, 15, 430)
+    )
+
+    # Porta de vidro principal
+    pygame.draw.rect(
+        tela, metal,
+        (155 - camera, 145, 65, 355)
+    )
+
+    pygame.draw.rect(
+        tela, vidro,
+        (160 - camera, 150, 55, 345)
+    )
+
+    # Reflexos no vidro
+    pygame.draw.polygon(
+        tela, (205, 230, 235),
+        [
+            (165 - camera, 160),
+            (190 - camera, 160),
+            (165 - camera, 280)
+        ]
+    )
+
+    # Maçaneta
+    pygame.draw.rect(
+        tela, (220, 225, 230),
+        (205 - camera, 310, 5, 35)
+    )
+
+    # Secretaria
+    pygame.draw.rect(
+        tela, (180, 185, 190),
+        (225 - camera, 125, 300, 375)
+    )
+
+    # Parede interna da secretaria
+    pygame.draw.rect(
+        tela, (225, 220, 205),
+        (235 - camera, 135, 280, 355)
+    )
+
+    # Faixa de identificação
+    pygame.draw.rect(
+        tela, (90, 60, 125),
+        (225 - camera, 125, 300, 45)
+    )
+
+    fonte = pygame.font.Font(None, 30)
 
     texto = fonte.render(
-        "FATEC", True, PRETO
+        "SECRETARIA", True, (255, 255, 255)
     )
 
-    tela.blit(texto, (x + 40, 120))
+    tela.blit(texto, (310 - camera, 136))
 
-    fonte = pygame.font.Font(None, 24)
+    # Armários internos
+    pygame.draw.rect(
+        tela, (165, 160, 150),
+        (410 - camera, 210, 85, 225)
+    )
+
+    for y in [215, 270, 325, 380]:
+
+        pygame.draw.rect(
+            tela, (195, 190, 180),
+            (415 - camera, y, 75, 48)
+        )
+
+        pygame.draw.rect(
+            tela, metal,
+            (440 - camera, y + 20, 25, 5)
+        )
+
+    # Computador da secretaria
+    pygame.draw.rect(
+        tela, (35, 40, 45),
+        (310 - camera, 385, 70, 45)
+    )
+
+    pygame.draw.rect(
+        tela, (85, 155, 175),
+        (315 - camera, 390, 60, 35)
+    )
+
+    # Suporte do monitor
+    pygame.draw.rect(
+        tela, metal,
+        (340 - camera, 430, 10, 20)
+    )
+
+    # Mesa interna
+    pygame.draw.rect(
+        tela, (120, 95, 75),
+        (295 - camera, 450, 110, 10)
+    )
+
+    for x in [300, 390]:
+
+        pygame.draw.rect(
+            tela, metal,
+            (x - camera, 460, 8, 40)
+        )
+
+    # Corredor da Fatec
+    pygame.draw.rect(
+        tela, (185, 180, 175),
+        (540 - camera, 310, 3460, 8)
+    )
+
+    # Janelas ao longo do corredor
+    for x in range(650, 4000, 500):
+
+        pygame.draw.rect(
+            tela, metal,
+            (x - camera, 140, 280, 170)
+        )
+
+        pygame.draw.rect(
+            tela, vidro,
+            (x + 6 - camera, 146, 268, 158)
+        )
+
+        # Divisórias metálicas
+        pygame.draw.line(
+            tela, metal,
+            (x + 140 - camera, 140),
+            (x + 140 - camera, 310),
+            5
+        )
+
+        pygame.draw.line(
+            tela, metal,
+            (x - camera, 225),
+            (x + 280 - camera, 225),
+            5
+        )
+
+        # Reflexos das janelas
+        pygame.draw.polygon(
+            tela, (200, 225, 230),
+            [
+                (x + 15 - camera, 155),
+                (x + 65 - camera, 155),
+                (x + 15 - camera, 220)
+            ]
+        )
+
+    # Bancos azuis do corredor
+    for x in [750, 1800, 2900]:
+
+        pygame.draw.rect(
+            tela, azul_banco,
+            (x - camera, 405, 180, 35),
+            border_radius=4
+        )
+
+        pygame.draw.rect(
+            tela, (65, 115, 190),
+            (x - 5 - camera, 440, 190, 15)
+        )
+
+        for pe in [10, 165]:
+
+            pygame.draw.rect(
+                tela, metal,
+                (x + pe - camera, 455, 8, 45)
+            )
+
+    # Placa de identificação
+    fonte = pygame.font.Font(None, 40)
 
     texto = fonte.render(
-        "RIO CLARO", True, PRETO
+        "FATEC RIO CLARO",
+        True, (65, 65, 75)
     )
 
-    tela.blit(texto, (x + 44, 160))
+    tela.blit(texto, (580 - camera, 85))
 
-    # Portas e balcões
-    for i in range(-1, 7):
+    # Rodapé da parede
+    pygame.draw.rect(
+        tela, (70, 60, 85),
+        (0, 490, LARGURA, 10)
+    )
 
-        x = i * 500 - deslocamento
 
-        porta(tela, x + 250)
+# Vidro e balcão na frente da Daniela
+def desenhar_vidro_secretaria(tela, camera_x):
 
-        # Balcão
-        pygame.draw.rect(
-            tela, (205, 195, 175),
-            (x + 430, 410, 140, 90)
-        )
+    camera = int(camera_x)
 
-        pygame.draw.rect(
-            tela, MADEIRA,
-            (x + 425, 402, 150, 12)
-        )
+    # Superfície transparente
+    vidro = pygame.Surface(
+        (300, 290), pygame.SRCALPHA
+    )
 
-        # Monitor
-        pygame.draw.rect(
-            tela, PRETO,
-            (x + 470, 363, 50, 32)
-        )
+    vidro.fill((145, 195, 210, 25))
 
-        pygame.draw.rect(
-            tela, VIDRO,
-            (x + 474, 367, 42, 24)
-        )
+    # Reflexos transparentes
+    pygame.draw.polygon(
+        vidro, (235, 250, 255, 65),
+        [
+            (20, 10),
+            (45, 10),
+            (20, 160)
+        ]
+    )
+
+    tela.blit(vidro, (225 - camera, 170))
+
+    # Moldura do vidro
+    pygame.draw.rect(
+        tela, (80, 85, 95),
+        (225 - camera, 170, 300, 290),
+        5
+    )
+
+    # Divisória central
+    pygame.draw.rect(
+        tela, (80, 85, 95),
+        (375 - camera, 170, 5, 290)
+    )
+
+    # Balcão inferior
+    pygame.draw.rect(
+        tela, (170, 165, 155),
+        (225 - camera, 475, 300, 25)
+    )
+
+    pygame.draw.rect(
+        tela, (100, 95, 90),
+        (220 - camera, 470, 310, 7)
+    )
 
 
 # Fase 2 - Escadaria

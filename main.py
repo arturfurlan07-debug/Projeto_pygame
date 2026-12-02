@@ -2,7 +2,7 @@ import random
 import pygame
 
 from npcs import criar_npc, desenhar_dialogo
-from cenarios import desenhar_cenario
+from cenarios import desenhar_cenario, desenhar_vidro_secretaria
 from menu import Menu
 from sons import Sons
 from configuracoes import *
@@ -663,9 +663,12 @@ while executando:
     # Desenhar inimigos
     for inimigo in inimigos:
         inimigo.desenhar(tela, camera_x)
-        
-    # Desenhar personagem da fase
+    # Desenhar NPC
     npc.desenhar(tela, camera_x, jogador)
+
+    # Vidro na frente da Daniela
+    if fase_atual == 0:
+        desenhar_vidro_secretaria(tela, camera_x)
     # Invulnerabilidade temporária
     invulneravel = (
         tempo_atual - ultimo_dano < TEMPO_INVULNERAVEL

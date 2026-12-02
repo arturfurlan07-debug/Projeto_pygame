@@ -18,7 +18,8 @@ PERSONAGENS = [
         "falas": [
             "Bom dia, galo! Passeando pela Fatec de novo?",
             "Olha la, hein! Nada de entrar nas salas de aula.",
-            "Boa aventura! Depois passa aqui para me contar."
+            "Boa aventura! Depois passa aqui para me contar.",
+            "Tome Cuidado com os robos!"
         ]
     },
     {
@@ -203,7 +204,7 @@ def criar_sprite_npc(dados):
     pygame.draw.rect(imagem, (25, 25, 30), (6, 30, 6, 2))
     pygame.draw.rect(imagem, (25, 25, 30), (13, 30, 6, 2))
 
-    return pygame.transform.scale(imagem, (48, 64))
+    return pygame.transform.scale(imagem, (96, 128))
 
 # Carregar imagens dos personagens
 def carregar_imagem(nome_arquivo, tamanho):
@@ -224,7 +225,7 @@ class NPC:
         if "sprite" in dados:
 
             self.sprite = carregar_imagem(
-                dados["sprite"], (48, 64)
+                dados["sprite"], (96, 128)
             )
 
         else:
@@ -242,7 +243,9 @@ class NPC:
 
             self.retrato = criar_retrato(dados)
         # Próximo ao início de cada fase
-        self.rect = pygame.Rect(230, 436, 48, 64)
+        self.rect = self.sprite.get_rect(
+            midbottom=(254, 500)
+)
 
         self.fonte = pygame.font.Font(None, 24)
 
