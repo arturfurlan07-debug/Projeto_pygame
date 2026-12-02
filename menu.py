@@ -124,7 +124,7 @@ class Menu:
             "ESPACO - Pular",
             "P ou ESC - Pausar",
             "R - Reiniciar apos vencer ou perder",
-            "Pule sobre os robos para derrota-los"
+            "E - Conversar com personagens"
         ]
 
         for indice, controle in enumerate(controles):
